@@ -93,9 +93,11 @@ mod tests {
             password: "test".into(),
             ..Default::default()
         };
-        assert!(crate::services::webdav_sync::upload(&db, &mut webdav)
-            .await
-            .is_err());
+        assert!(
+            crate::services::webdav_sync::upload(&db, &mut webdav, false)
+                .await
+                .is_err()
+        );
         let mut s3 = crate::settings::S3SyncSettings {
             endpoint,
             region: "test".into(),
@@ -104,7 +106,7 @@ mod tests {
             secret_access_key: "test".into(),
             ..Default::default()
         };
-        assert!(crate::services::s3_sync::upload(&db, &mut s3)
+        assert!(crate::services::s3_sync::upload(&db, &mut s3, false)
             .await
             .is_err());
         assert_eq!(reads.load(Ordering::SeqCst), 2);

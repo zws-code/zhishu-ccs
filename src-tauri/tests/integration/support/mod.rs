@@ -70,6 +70,7 @@ pub fn reset_test_fs() {
         ".zhishu-ccs",
         ".gemini",
         ".grok",
+        ".hermes",
         ".config",
         ".minimax",
         ".omp",

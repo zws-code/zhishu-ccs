@@ -214,13 +214,15 @@ export type AppType =
   | "grokbuild"
   | "opencode"
   | "pi"
-  | "omp"
   | "mcode"
   | "kimi"
   | "dsh"
   | "agy"
+  | "omp"
   | "copilot"
-  | "workbuddy";
+  | "workbuddy"
+  | "codebuddy"
+  | "zcode";
 
 export type AppTypeFilter = "all" | AppType;
 
@@ -231,13 +233,15 @@ export const KNOWN_APP_TYPES: ReadonlyArray<AppType> = [
   "grokbuild",
   "opencode",
   "pi",
-  "omp",
   "mcode",
   "kimi",
   "dsh",
   "agy",
+  "omp",
   "copilot",
   "workbuddy",
+  "codebuddy",
+  "zcode",
 ];
 
 /** @deprecated Legacy inclusive-input logs only; current logs expose freshInputTokens. */
@@ -285,6 +289,7 @@ const PARTIAL_CACHE_WRITE_APP_TYPES: ReadonlySet<string> = new Set([
   "mcode",
   "kimi",
   "workbuddy",
+  "codebuddy",
 ]);
 
 export type CacheWriteAvailability = "ok" | "partial" | "na";

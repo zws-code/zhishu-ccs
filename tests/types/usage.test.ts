@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { APP_IDS } from "@/config/appSpecs";
 import {
+  KNOWN_APP_TYPES,
+  getFreshInputTokens,
   getCacheWriteAvailability,
   omitsCacheWrites,
-  getFreshInputTokens,
 } from "@/types/usage";
+
+describe("KNOWN_APP_TYPES", () => {
+  it("matches the default app order in APP_IDS", () => {
+    expect(KNOWN_APP_TYPES).toEqual(
+      APP_IDS.filter((app) =>
+        (KNOWN_APP_TYPES as readonly string[]).includes(app),
+      ),
+    );
+  });
+});
 
 describe("getCacheWriteAvailability", () => {
   it("distinguishes cache-write support across fixed protocols", () => {
