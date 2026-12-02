@@ -1,14 +1,14 @@
 # Zhishu CCS 当前代码基线与限制
 
-> Git、版本与远程核对：2026-11-24（分支 `reorg/upstream-4.0.40`）；上游 v4.0.40 tag 使用本地已获取的对象，与主线 `ccs-dev` 合入的是同一提交；未重新核验生产发布状态。其余模块说明沿用各次任务的核对范围，具体实现以当前代码为准。
+> Git、版本与远程核对：2026-12-02；从当前产品ccs-dev合入官方v4.0.47，tag经upstream联网核验。旧重建/分歧描述保留为历史，不代表当前分支状态；生产发布状态未重新核验。
 
 ## 版本、上游与远程
 
 | 项目 | 当前本地事实 | 依据 |
 | --- | --- | --- |
-| 产品版本 | `0.0.11` | `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` |
-| 产品分支 / 同步起点 | 本文描述 `reorg/upstream-4.0.40`：`reorg/upstream-4.0.33`（v4.0.33 上的 8 个线性提交）→ 合并 v4.0.40 的 merge 提交 → `fix(workbuddy)` → 文档提交。`ccs-dev` 未改动，仍保留二开 WorkBuddy 适配；两条线代码差异只在 WorkBuddy | `git log`、[提交整理记录](../history/commit-reorganization.md) |
-| 已合入上游 | `v4.0.40` / 提交 `f19a9d4f4f08bda03106a7be87c77cbcdf55b019`（tag 对象 `3da554daf7d5db5feb530f975181371b3ce41133`） | merge 提交第二父即该 tag；见 [同步报告](../upstream-sync/2026-11-24-reorg.md) 与 [ADR-0018](../adr/ADR-0018-merge-4.0.40-upstream-workbuddy-coexistence.md) |
+| 产品版本 | `0.0.12` | `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` |
+| 产品分支 / 同步起点 | `ccs-dev`；从 `be4dd777c` 在 `codex/sync-upstream-4.0.47` 合并，验证后快进；WorkBuddy已使用上游实现及共存补丁 | `git log`、[同步报告](../upstream-sync/2026-12-02.md) |
+| 已合入上游 | `v4.0.47` / `95d4ce7bfdd1814b239ec8961d6dd29cc69e4945`（tag对象 `f8910e4e546309f7d5b91732926cd03e4695da12`） | 第二父为目标提交，见[同步报告](../upstream-sync/2026-12-02.md)与[ADR-0019](../adr/ADR-0019-merge-4.0.47.md) |
 | 官方 remote | `upstream` → `git@github.com:farion1231/cc-switch.git` | `git remote -v` |
 | 自有 GitHub | `origin` → `git@github.com:zws-code/zhishu-ccs.git` | 同上；发布 tag 使用此 remote |
 | 自有 GitLab | `gitlab` → `http://172.16.32.4:8929/hunanzs/zhishu-ccs.git` | 同上 |
@@ -36,13 +36,15 @@
 
 2026-11-24 从 `12cfb27a9`（0.0.11/v4.0.37）合入 v4.0.40。起点相对 `origin/ccs-dev` 缓存领先 431、落后 26，未处理自有远程分歧。schema 仍为 27，接入 WAL/缓存及 SQLite 一致性快照，回退须考虑 WAL；见 [ADR-0016](../adr/ADR-0016-merge-4.0.40.md)。
 
+2026-12-02起点为0.0.12/v4.0.40，当前ccs-dev与origin/ccs-dev缓存一致（0/0），已使用重建后的上游WorkBuddy及共存补丁。本轮不fetch/pull/push自有远程，不调整其他分支。schema升级30，WAL备份与加密快照回退边界见ADR-0019。
+
 ## 身份、目录与凭据
 
 | 内容 | 当前实现 | 代码入口 |
 | --- | --- | --- |
 | 应用身份 | productName `Zhishu CC Switch`、identifier `com.zhishu.ccswitch.desktop`、binary `zhishu-ccs`、深链 `zhishu-ccswitch` | `src-tauri/tauri.conf.json` |
 | 应用数据库 | 默认 `~/.zhishu-ccs/cc-switch.db`；目录覆盖仍由既有函数解析 | `src-tauri/src/config.rs`、`app_store.rs` |
-| 数据库结构 | schema `27`；WAL/读缓存/一致性快照，保留 WorkBuddy 开关、仓库主机及历史分支协调 | `src-tauri/src/database/mod.rs`、`schema.rs` |
+| 数据库结构 | schema `30`；WAL/一致性快照，CodeBuddy/ZCode开关、agy代理行，保留旧分支协调 | `src-tauri/src/database/mod.rs`、`schema.rs` |
 | OAuth2 授权码 / PKCE verifier / access token | Rust 内存 | `src-tauri/src/zhishu/services/platform_auth.rs` |
 | refresh token | 独立系统 keyring service；会话元数据不含 token，密码登录及历史存储已删除 | `src-tauri/src/zhishu/storage/platform_session.rs` |
 | 平台目录与模型 Key | 账号独立的 `platform-catalogs/<账号摘要>.json` v2；Unix 0600 私密原子写入，仍为明文 | `src-tauri/src/zhishu/services/platform_models/base_data.rs` |
@@ -54,6 +56,8 @@
 `pnpm dev` 使用正常数据和工具配置路径，不注入目录覆盖；测试需使用独立 `CC_SWITCH_TEST_HOME` 及目标工具覆盖变量。见 [开发启动](development.md) 和 [ADR-0010](../adr/ADR-0010-remove-development-isolation.md)。
 
 ## 当前能力与已知边界
+
+- v4.0.47新增CodeBuddy/ZCode原生能力、Antigravity路由/聚合、显式账号收录及被替换登录暂存、可选云同步加密、用量明细和Skills更新。平台同步仍限定原13应用；产品0.0.12，WorkBuddy仅走上游实现及共存/旧条目认领补丁。实际验证和未验收项见本轮报告。
 
 - 上游 v4.0.40 接入 WAL、查询缓存、一致性备份、SQL 导入和代理/脚本安全加固、Grok 官方账号及 Skills/测试模块拆分；智枢共存保护与平台契约保留。实机与跨平台状态以同步报告为准。
 

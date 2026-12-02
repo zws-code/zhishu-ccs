@@ -2,6 +2,22 @@
 
 > 这是按基线/事件累积的补丁台账。222 项清单针对 2026-10-29 的 4.0.21 快照，后续变更按事件追加；旧路径、版本和分支描述仅适用于该段，不是当前 4.0.22 的完整重新统计。当前现状见 [代码基线](baseline.md)。
 
+## 2026-12-02：合并上游 v4.0.47
+
+依据 [ADR-0019](../adr/ADR-0019-merge-4.0.47.md)，从当前0.0.12/v4.0.40合入官方v4.0.47；用户明确允许本轮官方删除，保留智枢兼容。当前产品已经采用上游WorkBuddy及共存/旧条目认领补丁，不恢复旧Adapter。结果见 [同步报告](../upstream-sync/2026-12-02.md)。
+
+| ID | 文件/范围 | 处理及无法仅包装的原因 | 等级 | 验证 |
+| --- | --- | --- | --- | --- |
+| SYNC-20261202-01 | package、Cargo/锁、tauri.conf、Info.plist、release.yml | 固定入口保留0.0.12/身份/端口/深链/自有发布流程；采用上游依赖、macOS本地化声明；Linux新包仍按自有发布矩阵暂停 | L1 | frozen install、清单、YAML/plist、发布模拟 |
+| SYNC-20261202-02 | database/schema、settings | schema30保留旧分支协调、事务/恢复及25721；新增CodeBuddy/ZCode开关与agy代理行；WorkBuddy覆盖路径仍优先设置。代理表重建复制时间戳改用`COALESCE(...,datetime('now'))`，避免开发分支v22库的可空`updated_at`在v29→v30触发NOT NULL。均在核心初始化内部执行 | L3 | 迁移、目录、Rust全量 |
+| SYNC-20261202-03 | services/provider/live、provider/mod、skill/sync和update | 新应用写入继续包在配置审计内；保留平台metadata内部接口、所有工具的Skills归属/部署指纹；适配新app参数。必须在内部写入/删除前检查 | L3 | 原生配置、审计、Skills/共存/平台回归 |
+| SYNC-20261202-04 | services/webdav_sync、s3_sync、sync_protocol；zhishu/identity测试 | 采用上游加密与覆盖保护，同时在任何远端写入前校验产品归属/owner；检查一次manifest，避免重复读取；现有安全测试适配新增参数 | L3 | 双传输拒绝原版且零写入、加解密与同步回归 |
+| SYNC-20261202-05 | mode/stack、proxy/http_client、agy_config与deeplink测试 | agy新Stack使用智枢前缀并拒绝原版前缀；全局HTTP状态采纳上游重构且保留默认端口；保留两产品launcher及深链兼容回归；上游新增agy/alpha-search测试的模型id改用`zccs-`前缀 | L3/L0 | 路由、配置、深链与共存回归 |
+| SYNC-20261202-06 | App、Sidebar、AppsPage、ProviderCard、appConfig、目录Hook | 采纳新应用/侧栏宽度/目录请求合并/官方账号额度；保留简易模式、账户菜单、平台额度优先、WorkBuddy禁止复制及目录覆盖。依赖内部状态/固定能力表，不能仅外层包裹 | L1/L2 | 类型、前端全量、平台/目录回归 |
+| SYNC-20261202-07 | 八语JSON、tests/types/usage | 上游新增文案与智枢扩展按三方键合并；保留旧用量helper兼容，并接入上游应用顺序校验 | L1/L0 | locale parity、类型/用量、格式 |
+
+平台业务与白名单不扩展；主干官方删除清单及限定授权见同步报告，旧WorkBuddyAdapter保持退役。ADR、基线、验证记录与AGENTS维护入口同步更新。
+
 ## 2026-11-24：重建分支合并 v4.0.40 与 WorkBuddy 共存补丁（`reorg/upstream-4.0.40`）
 
 依据 [ADR-0018](../adr/ADR-0018-merge-4.0.40-upstream-workbuddy-coexistence.md)。本分支在 `reorg/upstream-4.0.33` 上合并官方 v4.0.40：非 WorkBuddy 的冲突与补丁对齐主线（见下面两节 SYNC-20261124-*、SYNC-20261121-*，其中涉及二开 WorkBuddy Adapter 的部分在本分支不适用），WorkBuddy 只用上游实现。明细见 [同步报告](../upstream-sync/2026-11-24-reorg.md)。

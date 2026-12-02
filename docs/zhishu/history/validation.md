@@ -2,6 +2,23 @@
 
 > 本页保留各次任务的执行结果和未验证项；测试数量、代码路径、分支状态及临时资料均属于当时快照。本次文档整理没有重跑这些历史测试。当前行为以 [代码基线](../development/baseline.md)、功能说明和源码为准。
 
+## 合并上游 v4.0.47（2026-12-02）
+
+从产品 `be4dd777c` / 0.0.12 合入官方 v4.0.47 / `95d4ce7b`（tag 对象 `f8910e4e`），独立同步分支保留双方祖先；32 个冲突、官方删除授权与兼容决策见 [ADR-0019](../adr/ADR-0019-merge-4.0.47.md)，逐项处理见 [同步报告](../upstream-sync/2026-12-02.md)。
+
+| 本轮实际执行 | 结果 |
+| --- | --- |
+| frozen install、TypeScript、Prettier、renderer 构建 | 通过；renderer 仍有大 chunk 提示 |
+| 前端全量 | 373 文件、5007 项通过 |
+| Rust fmt、locked/offline Clippy all-targets | 通过 |
+| 临时 CC_SWITCH_TEST_HOME、回环 no_proxy 下 Rust 全量 | 5695 通过（5457 库 + 238 集成），0 失败、12 忽略；已知透明代理用例按既有记录跳过 |
+| 发布脚本模拟 | Node 57 项通过；COS 23 项（21 通过、2 跳过） |
+| 静态核对 | 版本/身份/八语键集/YAML/空白/平台白名单/WorkBuddy 补丁通过 |
+
+首轮库测试 13 失败：4 个上游新测试写死原版前缀或占位符，按共存边界改用 `zccs-`/`ZHISHU_CCS_PROXY_MANAGED`；4 个开发分支 schema 测试随 agy 代理行更新，其中一个暴露代理表重建对可空 `updated_at` 的 NOT NULL 失败，以 `COALESCE` 修复迁移；4 个回环用例受本机系统代理影响，按既有做法带 `no_proxy` 运行后通过。首轮集成 9 失败：2 个 agy 期望修正，7 个 WorkBuddy 为共享锁毒化连带失败，修正后全量复跑通过。
+
+未执行：真实应用启动、真实工具配置/数据库写入、真实 keyring/平台 OAuth、CLI/WorkBuddy/agy 运行、Windows/Linux 构建与安装升级、打包/签名/公证/上传/发布、加密云同步端到端。
+
 ## 重建分支合并 v4.0.40 与 WorkBuddy 共存修复（2026-11-24，`reorg/upstream-4.0.40`）
 
 每个提交在同一 worktree 中执行：`pnpm install --frozen-lockfile`、`pnpm build:renderer`（构建期变量 `VITE_ZHISHU_UPDATES_ENABLED=false` 与占位的非示例 HTTPS 平台地址，仅满足构建校验）、`pnpm typecheck`、`pnpm format:check`（覆盖 src 与 tests）、`pnpm test:unit`、`cargo fmt --check`、`cargo clippy -- -D warnings`、`CC_SWITCH_TEST_HOME=$(mktemp -d) no_proxy=127.0.0.1 NO_PROXY=127.0.0.1 cargo test --no-fail-fast`（库与 `tests/integration` 两个目标）、`pnpm test:release`、`pnpm test:release-cos`。检查后工作区无改动。
