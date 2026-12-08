@@ -17,6 +17,7 @@
 | [ADR-0011：合并上游 v4.0.25](ADR-0011-merge-4.0.25.md) | 4.0.23 → v4.0.25，代理/MCP/投影/用量更新与智枢身份、共存边界 |
 | [ADR-0012：合并上游 v4.0.26](ADR-0012-merge-4.0.26.md) | v4.0.25 → v4.0.26，DAO/后台 IPC/窗口查询/代理/DSH 与平台边界 |
 | [ADR-0013：合并上游 v4.0.28](ADR-0013-merge-4.0.28.md) | v4.0.26 → v4.0.28，Codex 路由新形态、会话迁入、切分提示与智枢投影边界 |
+| [ADR-0020：合并上游 v4.0.50](ADR-0020-merge-4.0.50.md) | Qoder CLI、schema31、全部应用目录覆盖与agy思考档位，保留平台/共存边界 |
 | [ADR-0019：合并上游 v4.0.47](ADR-0019-merge-4.0.47.md) | schema30、账号/代理/云加密、新应用和官方删除授权，保留平台/共存边界 |
 | [ADR-0018：重建分支合并 v4.0.40 与 WorkBuddy 共存补丁](ADR-0018-merge-4.0.40-upstream-workbuddy-coexistence.md) | `reorg/upstream-4.0.40`：对齐主线的非 WorkBuddy 取舍，上游 WorkBuddy 加归属字段与目录覆盖补丁，认领旧版智枢条目 |
 | [ADR-0017：合并上游 v4.0.33 并改用上游 WorkBuddy](ADR-0017-merge-4.0.33-upstream-workbuddy.md) | `reorg/upstream-4.0.33` 线性重建（原编号 ADR-0015，与主线冲突后改号） |

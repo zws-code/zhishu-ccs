@@ -12,6 +12,7 @@
 | Codex 聚合模型 | `zccs-<key>/<model>` |
 | Claude 聚合模型 | `zccs-claude-<key>--<model>` |
 | Desktop 聚合模型 | `claude-fable-zccs-<6位数字>` |
+| Antigravity 聚合模型 | `zccs-<key>--<model>` / 变体 `zccs-<key>--<model>@effort-<档位>` |
 | Desktop profile | `00000000-0000-4000-8000-000000257210` / `Zhishu CC Switch` |
 | DSH profile 初始化回执 | `.zhishu-ccs-profile-sync.json` |
 | DSH 新 MCP 插件 ID | `zhishu-ccs-mcp-<id>` |

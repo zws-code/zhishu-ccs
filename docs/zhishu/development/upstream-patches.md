@@ -2,6 +2,21 @@
 
 > 这是按基线/事件累积的补丁台账。222 项清单针对 2026-10-29 的 4.0.21 快照，后续变更按事件追加；旧路径、版本和分支描述仅适用于该段，不是当前 4.0.22 的完整重新统计。当前现状见 [代码基线](baseline.md)。
 
+## 2026-12-08：合并上游 v4.0.50
+
+依据 [ADR-0020](../adr/ADR-0020-merge-4.0.50.md)，从当前0.0.13/v4.0.47合入官方v4.0.50；本轮官方未删除文件，不涉及新的删除授权。结果见 [同步报告](../upstream-sync/2026-12-08.md)。
+
+| ID | 文件/范围 | 处理及无法仅包装的原因 | 等级 | 验证 |
+| --- | --- | --- | --- | --- |
+| SYNC-20261208-01 | package、Cargo/锁、tauri.conf | 固定入口保留0.0.13/身份/深链/自有发布流程；采用上游依赖与Qoder模块 | L1 | frozen install、清单、发布模拟 |
+| SYNC-20261208-02 | database/schema、settings | schema31增加Qoder的MCP/Skills列；采用上游19应用配置目录总表（WorkBuddy覆盖改为上游原生字段）；保留旧分支协调、25721与代理表可空时间戳COALESCE兜底；上游新增故障转移/路由测试的外部DB写入路径改用产品目录函数；hyper_client响应上限用例显式no_proxy以隔离并行代理环境。均在核心初始化内部执行 | L3 | 迁移、目录、Rust全量 |
+| SYNC-20261208-03 | mode/stack、services/session_usage_agy、agy_config及集成测试 | agy继续使用智枢`zccs-`前缀并拒绝原版`ccs-`，思考档位采用上游`@effort-`编码；保留双产品launcher识别/清理边界与共存测试。必须先于模型id解析执行 | L3/L0 | 路由、会话用量、共存回归 |
+| SYNC-20261208-04 | services/provider/live、workbuddy_config | 保留配置审计包装并插入上游Qoder分支（由Qoder服务写入）；WorkBuddy采用上游目录覆盖写法，`zhishuCcsProviderId`归属与旧条目认领不变 | L3 | 原生配置、审计、WorkBuddy回归 |
+| SYNC-20261208-05 | App、Sidebar、AppsPage、ProviderCard、directoryApps、types、useDirectorySettings | 保留简易模式、平台连接/批量同步、配置历史入口与平台账户菜单；采纳上游引导`data-tour`、provider-switched监听重构、Qoder排除和全部应用目录覆盖；默认应用配置目录继续`.zhishu-ccs`。依赖内部状态/固定能力表，不能仅外层包裹 | L1/L2 | 类型、前端全量、平台/目录回归 |
+| SYNC-20261208-06 | 八语JSON、msw/App测试 | 按base/ours/theirs键级三方合并，5488键一致；4个WorkBuddy目录占位文案采用上游；保留智枢配置历史mock | L1/L0 | locale parity、类型/全量、格式 |
+
+平台业务与白名单不扩展（Qoder不加入平台同步）；官方删除清单为空。ADR、基线、验证记录与AGENTS维护入口同步更新。
+
 ## 2026-12-02：合并上游 v4.0.47
 
 依据 [ADR-0019](../adr/ADR-0019-merge-4.0.47.md)，从当前0.0.12/v4.0.40合入官方v4.0.47；用户明确允许本轮官方删除，保留智枢兼容。当前产品已经采用上游WorkBuddy及共存/旧条目认领补丁，不恢复旧Adapter。结果见 [同步报告](../upstream-sync/2026-12-02.md)。
