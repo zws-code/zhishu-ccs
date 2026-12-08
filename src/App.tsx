@@ -24,7 +24,11 @@ import type { Provider, VisibleApps } from "@/types";
 import { KNOWN_APP_TYPES, type AppTypeFilter } from "@/types/usage";
 import type { EnvConflict } from "@/types/env";
 import type { SubscriptionQuota } from "@/types/subscription";
-import { invalidateGrokCliLoginCaches } from "@/lib/query/subscription";
+import {
+  invalidateAgyLoginCaches,
+  invalidateClaudeOfficialLoginCaches,
+  invalidateGrokCliLoginCaches,
+} from "@/lib/query/subscription";
 import { providersQueryOptions, useProvidersQuery } from "@/lib/query/queries";
 import { useSettingsQuery } from "@/lib/query/settings";
 import { proxyKeys } from "@/lib/query/proxy";
@@ -39,6 +43,7 @@ import {
 } from "@/lib/api/env";
 import { useProviderActions } from "@/hooks/useProviderActions";
 import { usePlatformProviderDeletion } from "@/zhishu/models/usePlatformProviderDeletion";
+import { planDuplicateSortOrder } from "@/hooks/useDragSort";
 import { useCopilotVscodeSyncNotifications } from "@/hooks/useCopilotVscodeSyncStatus";
 import { openclawKeys, useOpenClawHealth } from "@/hooks/useOpenClaw";
 import { hermesKeys, useOpenHermesWebUI } from "@/hooks/useHermes";
@@ -143,7 +148,7 @@ import {
   useDisableCurrentOmoSlim,
 } from "@/lib/query/omo";
 import { invalidatePiProviderCaches, usePiCurrentState } from "@/lib/query/pi";
-import { refreshAdditiveLiveState as refreshAdditiveLiveStateFor } from "@/lib/query/additiveLiveState";
+import { refreshAdditiveLiveState } from "@/lib/query/additiveLiveState";
 import OpenClawHealthBanner from "@/components/openclaw/OpenClawHealthBanner";
 import { DEFAULT_VISIBLE_APPS, orderAppIds } from "@/config/appConfig";
 import { EditProviderHost } from "@/components/providers/EditProviderHost";
@@ -245,7 +250,7 @@ const getInitialApp = (): AppId => {
 };
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { hasUpdate } = useUpdate();
   const [activeApp, setActiveApp] = useState<AppId>(getInitialApp);
@@ -276,6 +281,7 @@ function App() {
   const [providerSearchOpen, setProviderSearchOpen] = useState(false);
   const [connectionStatusSlot, setConnectionStatusSlot] =
     useState<HTMLDivElement | null>(null);
+  const isQoder = activeApp === "qoder";
   useEffect(() => {
     setProviderSearchOpen(false);
   }, [activeApp, currentView]);
@@ -386,6 +392,11 @@ function App() {
   // 新增页和编辑页共用的表单很大，启动后空闲时先拉好（编辑页在 EditProviderHost 里预取）
   useEffect(() => preloadOnIdle(loadAddProviderDialog), []);
   const [usageProvider, setUsageProvider] = useState<Provider | null>(null);
+  const [usageModalSession, setUsageModalSession] = useState(0);
+  const openUsageScriptModal = useCallback((provider: Provider) => {
+    setUsageModalSession((n) => n + 1);
+    setUsageProvider(provider);
+  }, []);
   const [confirmAction, setConfirmAction] = useState<{
     provider: Provider;
     action: "remove" | "delete";
@@ -489,7 +500,7 @@ function App() {
   // Copilot CLI 的自带模型卡同理：「添加」只写进 providers.json，默认模型在 copilot 里用 /model 选
   const handleAddNativeProvider = async (
     provider: Provider,
-    app: "kimi" | "copilot",
+    app: "kimi" | "copilot" | "qoder",
   ) => {
     try {
       await providersApi.addToLiveConfig(provider.id, app);
@@ -504,6 +515,12 @@ function App() {
     } finally {
       await queryClient.invalidateQueries({ queryKey: ["providers", app] });
     }
+    await providersApi.updateTrayMenu().catch((error) => {
+      console.error(
+        "Failed to update tray menu after adding provider to config",
+        error,
+      );
+    });
     toast.success(
       t("notifications.addToConfigSuccess", { defaultValue: "已添加到配置" }),
       { closeButton: true },
@@ -544,35 +561,63 @@ function App() {
     });
   };
 
-  useTauriEvent<ProviderSwitchEvent>("provider-switched", async (event) => {
-    // 按前缀失效：故障转移只改路由指针，「路由中」标记读的是
-    // ["providers", app, "mode"]，只 refetch 列表会让它停在旧那家
-    await queryClient.invalidateQueries({
-      queryKey: ["providers", event.appType],
-    });
-    if (event.appType === "pi") {
-      await invalidatePiProviderCaches(queryClient);
-    }
-    if (event.appType === "claude") {
-      // 托盘切卡、应用项目同样可能把默认登录收成新账号
-      await queryClient.invalidateQueries({
-        queryKey: ["managed-auth-status", "claude_official"],
-      });
-    }
-    if (event.appType === "grokbuild") {
-      await invalidateGrokCliLoginCaches(queryClient);
-    }
-    // 切换会顺带刷新托管 ChatGPT 账号的令牌（托盘切换也一样）：
-    // 重查停在失败上的账号额度，免得主界面一直显示旧的「登录过期」
-    await queryClient.invalidateQueries({
-      predicate: (query) =>
-        query.queryKey[0] === "codex_oauth" &&
-        query.queryKey[1] === "quota" &&
-        (query.state.status === "error" ||
-          (query.state.data as SubscriptionQuota | undefined)?.success ===
-            false),
-    });
-  });
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+    let active = true;
+
+    const setupListener = async () => {
+      try {
+        const off = await providersApi.onSwitched(
+          async (event: ProviderSwitchEvent) => {
+            // 按前缀失效：故障转移只改路由指针，「路由中」标记读的是
+            // ["providers", app, "mode"]，只 refetch 列表会让它停在旧那家
+            await queryClient.invalidateQueries({
+              queryKey: ["providers", event.appType],
+            });
+            // 托盘里添加累加式应用的供应商时，主界面的「已添加」也要跟上
+            await refreshAdditiveLiveState(queryClient, event.appType);
+            if (event.appType === "claude") {
+              // 托盘切卡、应用项目同样可能把默认登录收成新账号
+              await invalidateClaudeOfficialLoginCaches(queryClient);
+            }
+            if (event.appType === "agy") {
+              // 托盘切卡同样可能切换 Antigravity 网关或绑定账号；只等快速的登录状态，额度后台异步刷新
+              await invalidateAgyLoginCaches(queryClient, {
+                awaitQuota: false,
+              });
+            }
+            if (event.appType === "grokbuild") {
+              // 托盘切卡同样可能把 Grok CLI 原登录收成新账号、换成绑定的号
+              await invalidateGrokCliLoginCaches(queryClient);
+            }
+            // 切换会顺带刷新托管 ChatGPT 账号的令牌（托盘切换也一样）：
+            // 重查停在失败上的账号额度，免得主界面一直显示旧的「登录过期」
+            await queryClient.invalidateQueries({
+              predicate: (query) =>
+                query.queryKey[0] === "codex_oauth" &&
+                query.queryKey[1] === "quota" &&
+                (query.state.status === "error" ||
+                  (query.state.data as SubscriptionQuota | undefined)
+                    ?.success === false),
+            });
+          },
+        );
+        if (!active) {
+          off();
+          return;
+        }
+        unsubscribe = off;
+      } catch (error) {
+        console.error("[App] Failed to subscribe provider switch event", error);
+      }
+    };
+
+    void setupListener();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, [queryClient]);
 
   useTauriEvent("universal-provider-synced", async () => {
     await queryClient.invalidateQueries({ queryKey: ["providers"] });
@@ -1115,10 +1160,6 @@ function App() {
     await updateProvider(provider, originalId, editorSave);
   };
 
-  // 累加式应用的「已添加」和「默认」都现读客户端文件，移除前后重读一遍
-  const refreshAdditiveLiveState = (app: AppId) =>
-    refreshAdditiveLiveStateFor(queryClient, app);
-
   const handleConfirmAction = async () => {
     if (!confirmAction) return;
     const { provider, action } = confirmAction;
@@ -1137,14 +1178,22 @@ function App() {
               ? translateKimiProviderMutationError(detail, t)
               : "") || detail;
         // 默认模型可能在客户端里改过、页面还是旧的：失败了也重读，让「默认」和移除按钮跟上
-        void refreshAdditiveLiveState(activeApp).catch(() => undefined);
+        void refreshAdditiveLiveState(queryClient, activeApp).catch(
+          () => undefined,
+        );
         toast.error(t("notifications.removeFromConfigFailed"), {
           description: description || t("common.unknown"),
           closeButton: true,
         });
         return;
       }
-      await refreshAdditiveLiveState(activeApp);
+      await refreshAdditiveLiveState(queryClient, activeApp);
+      await providersApi.updateTrayMenu().catch((error) => {
+        console.error(
+          "Failed to update tray menu after removing provider from config",
+          error,
+        );
+      });
       toast.success(
         appHas(activeApp, "piFamily")
           ? t(`${activeApp}.provider.removed`, {
@@ -1215,8 +1264,11 @@ function App() {
       }
     }
 
-    const newSortIndex =
-      provider.sortIndex !== undefined ? provider.sortIndex + 1 : undefined;
+    const { newSortIndex, updates: sortUpdates } = planDuplicateSortOrder(
+      provider,
+      providers,
+      i18n.language ?? "",
+    );
 
     const duplicatedProvider: Omit<Provider, "id" | "createdAt"> & {
       providerKey?: string;
@@ -1346,31 +1398,17 @@ function App() {
       duplicatedProvider.addToLive = false;
     }
 
-    if (provider.sortIndex !== undefined) {
-      const updates = Object.values(providers)
-        .filter(
-          (p) =>
-            p.sortIndex !== undefined &&
-            p.sortIndex >= newSortIndex! &&
-            p.id !== provider.id,
-        )
-        .map((p) => ({
-          id: p.id,
-          sortIndex: p.sortIndex! + 1,
-        }));
-
-      if (updates.length > 0) {
-        try {
-          await providersApi.updateSortOrder(updates, activeApp);
-        } catch (error) {
-          console.error("[App] Failed to update sort order", error);
-          toast.error(
-            t("provider.sortUpdateFailed", {
-              defaultValue: "排序更新失败",
-            }),
-          );
-          return; // 如果排序更新失败，不继续添加
-        }
+    if (sortUpdates.length > 0) {
+      try {
+        await providersApi.updateSortOrder(sortUpdates, activeApp);
+      } catch (error) {
+        console.error("[App] Failed to update sort order", error);
+        toast.error(
+          t("provider.sortUpdateFailed", {
+            defaultValue: "排序更新失败",
+          }),
+        );
+        return; // 如果排序更新失败，不继续添加
       }
     }
 
@@ -1551,6 +1589,7 @@ function App() {
               activeApp !== "dsh" &&
               activeApp !== "kimi" &&
               activeApp !== "workbuddy" &&
+              !isQoder &&
               (settingsData?.showProfileSwitcher ?? false) && (
                 <ProfileSwitcher activeApp={activeApp} />
               )}
@@ -1600,6 +1639,7 @@ function App() {
               <Button
                 variant="solid"
                 size="regular"
+                data-tour="add-provider"
                 onClick={() => openAddProvider(currentModeView)}
               >
                 <Plus className="h-4 w-4" />
@@ -1662,7 +1702,7 @@ function App() {
     onDelete: (provider: Provider) =>
       setConfirmAction({ provider, action: "delete" }),
     onDuplicate: handleDuplicateProvider,
-    onConfigureUsage: setUsageProvider,
+    onConfigureUsage: openUsageScriptModal,
     onOpenWebsite: handleOpenWebsite,
     onOpenTerminal:
       activeApp === "claude" ||
@@ -1748,7 +1788,9 @@ function App() {
             onSwitch={(provider) =>
               void (appHas(activeApp, "piFamily")
                 ? handleEnablePiProvider(provider, activeApp)
-                : activeApp === "kimi" || activeApp === "copilot"
+                : activeApp === "kimi" ||
+                    activeApp === "copilot" ||
+                    activeApp === "qoder"
                   ? handleAddNativeProvider(provider, activeApp)
                   : switchProvider(provider))
             }
@@ -1764,7 +1806,9 @@ function App() {
               activeApp === "opencode" ? handleDisableOmoSlim : undefined
             }
             onSetAsDefault={
-              activeApp === "openclaw" || activeApp === "opencode"
+              activeApp === "openclaw" ||
+              activeApp === "opencode" ||
+              activeApp === "qoder"
                 ? (provider, modelId) =>
                     void setAsDefaultModel(provider, modelId)
                 : activeApp === "hermes" || activeApp === "kimi"
@@ -1877,7 +1921,11 @@ function App() {
                   </Badge>
                 </>
               }
-              actions={<RefreshAllQuotaButton />}
+              actions={
+                <span data-tour="auth-refresh" className="inline-flex">
+                  <RefreshAllQuotaButton />
+                </span>
+              }
             />
             <div
               id="main-content"
@@ -2051,7 +2099,7 @@ function App() {
 
         {effectiveUsageProvider && (
           <UsageScriptModal
-            key={effectiveUsageProvider.id}
+            key={`${activeApp}:${effectiveUsageProvider.id}:${usageModalSession}`}
             provider={effectiveUsageProvider}
             appId={activeApp}
             isOpen={Boolean(usageProvider)}
@@ -2124,7 +2172,18 @@ function App() {
       />
 
       <DeepLinkImportDialog />
-      <FirstRunNoticeDialog />
+      <FirstRunNoticeDialog
+        onBeforeOpen={() => {
+          // 教程要圈的元素都在供应商页上：从设置 → 关于重新打开时先回到这一页
+          closeProviderPanels();
+          setCurrentView("providers");
+        }}
+        onNavigatePage={(page) => {
+          closeProviderPanels();
+          if (page === "usage") setUsageAppFilter("all");
+          setCurrentView(page);
+        }}
+      />
       <NewLayoutDialog />
       <WhatsNewNotice />
     </WindowControlsContext.Provider>

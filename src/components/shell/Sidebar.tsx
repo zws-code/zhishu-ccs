@@ -44,6 +44,7 @@ import { HoverTip } from "@/components/ui/hover-tip";
 import { cn } from "@/lib/utils";
 import { PlatformAccountMenu } from "@/zhishu/auth/PlatformLogin";
 import { SidebarTopBar } from "@/zhishu/app/SidebarTopBar";
+import type { TourAnchor } from "@/components/OnboardingTour";
 import { APP_DISPLAY_NAME, AppGlyph } from "./AppGlyph";
 
 type IconComponent = ComponentType<{ className?: string }>;
@@ -214,6 +215,7 @@ function MainDirectory({
         <div
           role="group"
           aria-label={t("nav.appsGroup")}
+          data-tour="apps"
           className="flex shrink-0 flex-col"
         >
           {apps.map((app) => (
@@ -247,6 +249,7 @@ function MainDirectory({
             trailing={item.trailing}
             trailingLabel={item.trailingLabel}
             alert={item.alert}
+            tourAnchor={`nav-${item.page}` as TourAnchor}
             onClick={() => onSelectPage(item.page)}
           />
         ))}
@@ -277,6 +280,7 @@ function MainDirectory({
             appsUpdateAvailable ? t("nav.appsHasUpdate") : t("nav.appsTitle")
           }
           dot={appsUpdateAvailable}
+          tourAnchor="nav-apps"
           onClick={() => onSelectPage("apps")}
         />
         <NavItem
@@ -288,6 +292,7 @@ function MainDirectory({
           title={hasUpdate ? t("nav.settingsHasUpdate") : t("nav.settings")}
           dot={hasUpdate}
           dotTone="success"
+          tourAnchor="nav-settings"
           onClick={() => onSelectPage("settings")}
         />
       </div>
@@ -556,6 +561,7 @@ function NavItem({
   dot = false,
   dotTone = "neutral",
   endDot = false,
+  tourAnchor,
   onClick,
 }: {
   collapsed: boolean;
@@ -577,6 +583,8 @@ function NavItem({
   dotTone?: "neutral" | "success";
   /** 圆点放在行尾（设置目录里的「关于」），而不是图标角上 */
   endDot?: boolean;
+  /** 使用教程圈这一项时找它用 */
+  tourAnchor?: TourAnchor;
   onClick: () => void;
 }) {
   const ring = selected ? "border-selected" : "border-sidebar";
@@ -627,6 +635,7 @@ function NavItem({
           onClick={onClick}
           aria-label={title ?? accessibleName}
           aria-current={selected ? "page" : undefined}
+          data-tour={tourAnchor}
           className={cn(
             "mx-auto flex h-8 w-rail-item shrink-0 items-center justify-center rounded-control transition-colors hover:bg-subtle",
             selected && "bg-selected hover:bg-selected",
@@ -657,6 +666,7 @@ function NavItem({
         onClick={onClick}
         aria-label={trailingLabel ? accessibleName : undefined}
         aria-current={selected ? "page" : undefined}
+        data-tour={tourAnchor}
         className={cn(
           "flex h-nav-row shrink-0 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-subtle",
           // 底栏两项按各自文字分宽度：「Apps」这类短词不必占满一半，长词（Optionen、Настройки）才放得下

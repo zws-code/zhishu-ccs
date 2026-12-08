@@ -25,10 +25,11 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getToolVersions: vi.fn(),
-  getConfigStatus: vi.fn(async () => ({
+  getConfigStatus: vi.fn(async (_app?: string) => ({
     exists: true,
     path: "/home/me/.workbuddy",
   })),
+  isDesktopAppInstalled: vi.fn(async () => true),
   getAgyDesktopStatus: vi.fn(async () => ({
     supported: true,
     installed: false,
@@ -197,6 +198,37 @@ describe("AppsPage layout, grouping and diagnostics", () => {
     expect(rowApps("appsPage.sectionNotInstalled")).toEqual(["claude-desktop"]);
   });
 
+  it.each([
+    ["zcode", "ZCode"],
+    ["workbuddy", "WorkBuddy"],
+  ])(
+    "groups %s as installed when the app is there but was never opened",
+    async (app, name) => {
+      mocks.getConfigStatus.mockImplementation(async (id?: string) => ({
+        exists: id !== app,
+        path: "",
+      }));
+      await renderApps();
+      expect(rowApps("appsPage.sectionInstalled")).toContain(app);
+      expect(
+        card(name).getByText("appsPage.desktopNotConnected"),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it.each(["zcode", "workbuddy"])(
+    "puts %s under not installed only when neither the app nor its config is found",
+    async (app) => {
+      mocks.isDesktopAppInstalled.mockResolvedValue(false);
+      mocks.getConfigStatus.mockImplementation(async (id?: string) => ({
+        exists: id !== app,
+        path: "",
+      }));
+      await renderApps();
+      expect(rowApps("appsPage.sectionNotInstalled")).toEqual([app]);
+    },
+  );
+
   it("orders rows by the saved app order within each section", async () => {
     missing.add("codex").add("hermes");
     mocks.settings = {
@@ -295,7 +327,8 @@ describe("AppsPage layout, grouping and diagnostics", () => {
     const codebuddy = names.findIndex((name) => name.includes("CodeBuddy"));
     expect(names[codebuddy - 1]).toContain("WorkBuddy");
     expect(names[codebuddy + 1]).toContain("ZCode");
-    expect(codebuddy + 1).toBe(names.length - 1);
+    expect(names[codebuddy + 2]).toContain("Qoder");
+    expect(codebuddy + 2).toBe(names.length - 1);
     expect(card("CodeBuddy").getByText("1.0.0")).toBeInTheDocument();
 
     fireEvent.click(updateButton("CodeBuddy"));
@@ -567,7 +600,7 @@ describe("AppsPage layout, grouping and diagnostics", () => {
       expect(rowApps("appsPage.sectionInstalled")).toContain("claude");
       expect(rowApps("appsPage.sectionNotInstalled")).toContain("codex");
     });
-    expect(card("Codex").queryByText("common.notInstalled")).toBeNull();
+    expect(card("Codex").queryByText("appsPage.notDetected")).toBeNull();
     await act(async () => {
       pending.resolve();
     });
@@ -718,6 +751,7 @@ describe("AppsPage visibility column", () => {
           "copilot",
           "workbuddy",
           "zcode",
+          "qoder",
         ].map((app) => [app, false]),
       ),
     };
@@ -842,5 +876,42 @@ describe("AppsPage visibility column", () => {
         callsBefore,
       ),
     );
+  });
+});
+
+describe("AppsPage Qoder edition", () => {
+  it("shows the CLI of the edition chosen in settings and saves a switch", async () => {
+    mocks.settings = { qoderEdition: "global" } as typeof mocks.settings;
+    try {
+      const view = await renderApps();
+      const names = Array.from(
+        view.container.querySelectorAll("[data-tool-row]"),
+        (row) => row.textContent ?? "",
+      );
+      expect(names.some((name) => name.includes("Qoder CLI CN"))).toBe(false);
+      const row = card("Qoder CLI");
+      const edition = row.getByRole("group", { name: "qoder.edition" });
+      expect(
+        within(edition).getByRole("button", { name: "qoder.globalEdition" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(
+        within(edition).getByRole("button", { name: "qoder.chinaEdition" }),
+      );
+      await waitFor(() =>
+        expect(mocks.autoSaveSettings).toHaveBeenCalledWith({
+          qoderEdition: "cn",
+        }),
+      );
+      expect(mocks.updateSettings).toHaveBeenCalledWith({
+        qoderEdition: "cn",
+      });
+    } finally {
+      mocks.settings = {};
+    }
+  });
+
+  it("defaults to the China edition for a Chinese interface", async () => {
+    await renderApps();
+    expect(card("Qoder CLI CN").getByRole("group")).toBeInTheDocument();
   });
 });
