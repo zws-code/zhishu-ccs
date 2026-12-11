@@ -35,7 +35,7 @@ use super::state::{self, StackState};
 const CLAUDE_PREFIX: &str = "zccs-claude-";
 const CLAUDE_SEPARATOR: &str = "--";
 /// Codex 的 Stack 模型 id：`zccs-<key>/<model>`。
-const CODEX_PREFIX: &str = "zccs-";
+pub(crate) const CODEX_PREFIX: &str = "zccs-";
 const CODEX_SEPARATOR: char = '/';
 /// Claude Desktop 的 Stack 模型 id：`claude-fable-zccs-<6 位数字>`（[`desktop_code`]）。Desktop 的
 /// 选择器只收含 `claude` 等字样、又不含厂商名（kimi、glm、seed- 等一长串黑名单）的 id，所以 id
@@ -987,7 +987,7 @@ pub struct StackMemberView {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StackSubagentModel {
-    /// 发布给客户端的模型 id（`zccs-<key>/<model>`），也是写进 `[agents]` 的值。
+    /// 发布给客户端的模型 id（第三方为 `zccs-<key>/<model>`，官方为原生 ID），也是写进 `[agents]` 的值。
     pub id: String,
     pub provider_id: String,
     /// `<模型显示名>（<供应商名>）`，和模型选择器里一样。

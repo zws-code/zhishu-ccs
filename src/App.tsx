@@ -1515,20 +1515,6 @@ function App() {
             {t("appPage.viewUsage")}
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem
-          onSelect={() => {
-            settingsApi.openConfigFolder(activeApp).catch((error: unknown) => {
-              toast.error(
-                t("appPage.openDirectoryFailed", {
-                  defaultValue: "打开目录失败",
-                }),
-                { description: extractErrorMessage(error) || undefined },
-              );
-            });
-          }}
-        >
-          {t("appPage.browseDirectory")}
-        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => openSettings("appConfig", activeApp)}>
           {t("appPage.configDirectory")}
         </DropdownMenuItem>
