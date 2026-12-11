@@ -2,6 +2,21 @@
 
 > 这是按基线/事件累积的补丁台账。222 项清单针对 2026-10-29 的 4.0.21 快照，后续变更按事件追加；旧路径、版本和分支描述仅适用于该段，不是当前 4.0.22 的完整重新统计。当前现状见 [代码基线](baseline.md)。
 
+## 2026-12-11：合并上游 v4.0.52
+
+依据 [ADR-0021](../adr/ADR-0021-merge-4.0.52.md)，从当前0.0.13/v4.0.50合入官方v4.0.52；本轮官方未删除文件，不涉及新的删除授权。结果见 [同步报告](../upstream-sync/2026-12-11.md)。
+
+| ID | 文件/范围 | 处理及无法仅包装的原因 | 等级 | 验证 |
+| --- | --- | --- | --- | --- |
+| SYNC-20261211-01 | package、Cargo/锁、tauri.conf | 固定入口保留0.0.13/身份/深链/自有发布流程 | L1 | frozen install、清单、发布模拟 |
+| SYNC-20261211-02 | mode/stack、services/provider/codex_direct、services/skill/sync | 采纳上游官方模型原生ID/第三方带前缀语义，智枢保持`zccs-`与`@effort-`；子代理模型校验改用`CODEX_PREFIX`并保留原版`ccs-`保留前缀过滤；同时保留智枢`remember_skill_copy`/`copy_to_app`与上游Windows AGY链接自愈 | L3 | 路由、子代理、Skills/共存回归 |
+| SYNC-20261211-03 | workbuddy_config、workbuddy/tray测试 | 上游按版本重构目录（`get_workbuddy_override_dir`），智枢目录覆盖语义由原生实现承接；归属字段仍为`zhishuCcsProviderId`，集成/tray测试归属标记与`#[test]`属性同步适配 | L3 | WorkBuddy两版本、共存回归 |
+| SYNC-20261211-04 | App、AppsPage | 采纳上游`useAppDisplayOrder`统一排序与探测缓存，保留智枢`manual`行单列分组；跟随上游移除已删除的`open_config_folder`菜单入口 | L2 | 类型、前端全量、目录回归 |
+| SYNC-20261211-05 | 八语JSON | 采用上游更新的WorkBuddy/agy文案，保留智枢`manuallyManaged`；5537键一致 | L1/L0 | locale parity、格式 |
+| SYNC-20261211-06 | commands/prompt、集成agy测试 | 上游新增测试的settings目录与Stack前缀改用产品路径/前缀（`.zhishu-ccs`、`zccs-`），未放宽断言 | L0 | Rust全量、集成回归 |
+
+平台业务与白名单不扩展；官方删除清单为空。ADR、基线、验证记录与AGENTS维护入口同步更新。
+
 ## 2026-12-08：合并上游 v4.0.50
 
 依据 [ADR-0020](../adr/ADR-0020-merge-4.0.50.md)，从当前0.0.13/v4.0.47合入官方v4.0.50；本轮官方未删除文件，不涉及新的删除授权。结果见 [同步报告](../upstream-sync/2026-12-08.md)。

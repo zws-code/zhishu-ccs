@@ -1,14 +1,14 @@
 # Zhishu CCS 当前代码基线与限制
 
-> Git、版本与远程核对：2026-12-08；从当前产品ccs-dev合入官方v4.0.50，tag经upstream联网核验。旧重建/分歧描述保留为历史，不代表当前分支状态；生产发布状态未重新核验。
+> Git、版本与远程核对：2026-12-11；从当前产品ccs-dev合入官方v4.0.52，tag经upstream联网核验。旧重建/分歧描述保留为历史，不代表当前分支状态；生产发布状态未重新核验。
 
 ## 版本、上游与远程
 
 | 项目 | 当前本地事实 | 依据 |
 | --- | --- | --- |
 | 产品版本 | `0.0.13` | `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` |
-| 产品分支 / 同步起点 | `ccs-dev`；从 `8b7b830d9` 在 `codex/sync-upstream-4.0.50` 合并，验证后快进；WorkBuddy已使用上游实现及共存补丁 | `git log`、[同步报告](../upstream-sync/2026-12-08.md) |
-| 已合入上游 | `v4.0.50` / `b0950d3d7aec1bdc25b23ec89fb401349e533609`（tag对象 `e1712360cba44fba91a3ea5302f11efb0aa8cc53`） | 第二父为目标提交，见[同步报告](../upstream-sync/2026-12-08.md)与[ADR-0020](../adr/ADR-0020-merge-4.0.50.md) |
+| 产品分支 / 同步起点 | `ccs-dev`；从 `5a898bf33` 在 `codex/sync-upstream-4.0.52` 合并，验证后快进；WorkBuddy已使用上游实现及共存补丁 | `git log`、[同步报告](../upstream-sync/2026-12-11.md) |
+| 已合入上游 | `v4.0.52` / `74136b06f997d59f3f5847bb4529596e30b52ba9`（tag对象 `72972818bf2567c6894a78ddfe64b6714ab1938d`） | 第二父为目标提交，见[同步报告](../upstream-sync/2026-12-11.md)与[ADR-0021](../adr/ADR-0021-merge-4.0.52.md) |
 | 官方 remote | `upstream` → `git@github.com:farion1231/cc-switch.git` | `git remote -v` |
 | 自有 GitHub | `origin` → `git@github.com:zws-code/zhishu-ccs.git` | 同上；发布 tag 使用此 remote |
 | 自有 GitLab | `gitlab` → `http://172.16.32.4:8929/hunanzs/zhishu-ccs.git` | 同上 |
@@ -40,6 +40,8 @@
 
 2026-12-08起点为0.0.13/v4.0.47，当前ccs-dev与origin/ccs-dev缓存一致（0/0）。本轮不fetch/pull/push自有远程，不调整其他分支。schema升级31（MCP/Skills的Qoder列），Qoder不进入平台同步；回退边界见ADR-0020。
 
+2026-12-11起点为0.0.13/v4.0.50，本地ccs-dev相对origin/ccs-dev领先108（前一轮合并未推送），本轮仍不fetch/pull/push自有远程。schema保持31，WorkBuddy新增国际版并按版本隔离，回退边界见ADR-0021。
+
 ## 身份、目录与凭据
 
 | 内容 | 当前实现 | 代码入口 |
@@ -58,6 +60,8 @@
 `pnpm dev` 使用正常数据和工具配置路径，不注入目录覆盖；测试需使用独立 `CC_SWITCH_TEST_HOME` 及目标工具覆盖变量。见 [开发启动](development.md) 和 [ADR-0010](../adr/ADR-0010-remove-development-isolation.md)。
 
 ## 当前能力与已知边界
+
+- v4.0.52新增WorkBuddy国际版（`~/.workbuddy-ai`，与国内版按版本隔离）、Codex每模型工具模式与官方模型聚合子agent、额度时间基准线、Windows AGY Skills链接自愈；上游移除了应用页「在文件管理器中打开」入口，智枢跟随移除。平台同步仍限定原13应用。
 
 - v4.0.50新增Qoder CLI（国际版/国内版同一应用）、19应用配置目录覆盖、Antigravity思考档位（`@effort-`编码）与Gemini 4预设、工作台引导、托盘与Codex会话归档筛选。平台同步仍限定原13应用，Qoder不进入平台目录/Key同步；产品0.0.13，WorkBuddy仅走上游实现及共存/旧条目认领补丁。实际验证和未验收项见本轮报告。
 
