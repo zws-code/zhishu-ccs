@@ -2,6 +2,24 @@
 
 > 这是按基线/事件累积的补丁台账。222 项清单针对 2026-10-29 的 4.0.21 快照，后续变更按事件追加；旧路径、版本和分支描述仅适用于该段，不是当前 4.0.22 的完整重新统计。当前现状见 [代码基线](baseline.md)。
 
+## 2026-12-18：合并上游 v4.0.57
+
+依据 [ADR-0022](../adr/ADR-0022-merge-4.0.57.md)，从当前0.0.14/v4.0.52合入官方v4.0.57；上游官方删除了6个文件，但本轮未获删除授权，按 AGENTS §8 恢复保留。结果见 [同步报告](../upstream-sync/2026-12-18.md)。
+
+| ID | 文件/范围 | 处理及无法仅包装的原因 | 等级 | 验证 |
+| --- | --- | --- | --- | --- |
+| SYNC-20261218-01 | package、Cargo/锁、tauri.conf、CONTRIBUTING | 固定入口保留0.0.14/身份/深链/自有发布流程；Cargo 采纳 macOS `plist` 依赖并同步锁；CONTRIBUTING 采用上游 Node 版本/格式说明，不加入在本分支非门禁且会失败的 `pnpm knip` 检查行 | L1 | frozen install、清单、类型/格式、发布模拟 |
+| SYNC-20261218-02 | config、settings、live/engine、services/env_manager | 采纳上游 `get_default_app_config_dir()` 默认目录与私有目录校验；智枢 `.zhishu-ccs` 目录、`get_device_data_dir` 与既有辅助函数保留；均为固定路径入口 | L1/L2 | Rust 全量、路径/迁移回归 |
+| SYNC-20261218-03 | database/schema、database/tests、dao/providers | 采纳上游 proxy_config 重建按列默认值补齐 NULL 的通用兜底，保留 schema 31、旧分支协调与 COALESCE 路径；保留 `update_provider_metadata`；上游新增迁移测试默认端口改用产品 25721 | L3/L0 | 迁移、DAO、Rust 全量 |
+| SYNC-20261218-04 | live/project/codex、codex_history_migration、mode/controller、services/provider/codex_direct、mode_tests | 采纳上游用户自选 `model_provider` id 模型：智枢 `zhishu`/`zhishu-ccs*` 与原版 `custom`/`cc-switch*`/`cc-switch-official` 统一归一到 `zhishu`；live 中原版旧表按共存策略保留，智枢历史表退休限 `zhishu` 前缀；保留 `resync_codex_if_behind` 共存守卫并接入 `resync_codex_models`；恢复被改名冲突吞并的智枢回归、合并适配上游测试 | L3/L0 | Codex 路由/投影/模式/共存回归、Rust 全量 |
+| SYNC-20261218-05 | services/provider/mod、copilot_direct | 合并重复 `delete_inner`，保留公开 `delete` 的配置审计包装与上游绑定官方卡不可解绑/换绑守卫；测试旧版统一会话配置改用 `zhishu` 形态；`copilot_direct` 测试夹具补 `reload_settings` 隔离本地同进程 settings 缓存，不改生产行为 | L3/L0 | Provider/官方卡/审计回归、Rust 全量 |
+| SYNC-20261218-06 | services/skill_repo_tokens | 上游新增私有技能仓库令牌：本地索引改存 `~/.zhishu-ccs/skill-repo-tokens.json`（经 `get_default_app_config_dir`），keyring service 改用 `com.zhishu.ccswitch.desktop.skill-repo`，避免与原版共用本地文件或系统凭据；功能为本轮新引入，无真实凭据迁移 | L3 | 令牌存储单测、Rust 全量；真实系统 keyring 未验收 |
+| SYNC-20261218-07 | src/zhishu/config-history/ConfigChangeHistoryPanel | 上游 `SelectTrigger` 新增必填无障碍属性后，为智枢应用筛选下拉补 `aria-label`（复用八语 `usage.appFilter.label`）；组件契约变更无法仅外层包装 | L1 | typecheck、前端全量、构建 |
+| SYNC-20261218-08 | 八语 JSON、deeplink/lib 测试、mcp_discovery 集成测试、docs 15 份 | 八语键级三方合并 5684 键一致；仅 1 处冲突 `confirm.unifyCodexHistory.message` 采纳上游新语义并将备份路径改 `~/.zhishu-ccs/backups`（de 同步修正，en 保留 Zhishu 品牌）；保留智枢/旧协议深链与 OAuth 回归并采纳 ZCode 新测试；lib 保留智枢 Linux 注释；上游新增 mcp_discovery 用例 DB 路径改用 `.zhishu-ccs`；指南/手册保留产品端口 25721 与品牌 | L0/L1 | 类型、locale parity、前端全量、lint/fmt、Rust 集成 |
+| SYNC-20261218-09 | 上游官方删除的 3 张赞助商图片与 3 个旧官方账号表单组件 | 本轮无用户删除授权，按 AGENTS §8 从起点恢复保留，不采纳官方删除；新代码已不引用，类型与构建通过；后续如需采纳官方删除须单独确认 | L0/记录 | typecheck、build、合并 diff 无文件删除 |
+
+平台业务与白名单不扩展；官方删除文件已恢复保留。ADR、基线、验证记录与AGENTS维护入口同步更新。
+
 ## 2026-12-11：合并上游 v4.0.52
 
 依据 [ADR-0021](../adr/ADR-0021-merge-4.0.52.md)，从当前0.0.13/v4.0.50合入官方v4.0.52；本轮官方未删除文件，不涉及新的删除授权。结果见 [同步报告](../upstream-sync/2026-12-11.md)。

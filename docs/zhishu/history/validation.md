@@ -2,6 +2,23 @@
 
 > 本页保留各次任务的执行结果和未验证项；测试数量、代码路径、分支状态及临时资料均属于当时快照。本次文档整理没有重跑这些历史测试。当前行为以 [代码基线](../development/baseline.md)、功能说明和源码为准。
 
+## 合并上游 v4.0.57（2026-12-18）
+
+从产品 `5480ad8a6` / 0.0.14 合入官方 v4.0.57 / `3580f33c`（tag 对象 `3b9f8cd7`），独立同步分支保留双方祖先；41 个原始冲突、官方删除文件恢复保留与兼容决策见 [ADR-0022](../adr/ADR-0022-merge-4.0.57.md)，逐项处理见 [同步报告](../upstream-sync/2026-12-18.md)。
+
+| 本轮实际执行 | 结果 |
+| --- | --- |
+| frozen install、TypeScript、Prettier、renderer 构建 | 通过；renderer 仍有大 chunk 提示 |
+| 前端全量 | 415 文件、5875 项通过 |
+| Rust fmt、locked/offline Clippy all-targets | 通过 |
+| 临时 CC_SWITCH_TEST_HOME、回环 no_proxy 下 Rust 全量 | 6312 通过（6056 库 + 256 集成），0 失败、12 忽略、1 过滤；已知透明代理用例按既有记录跳过 |
+| 发布脚本模拟 | Node 57 项通过；COS 23 项（21 通过、2 跳过） |
+| 静态核对 | 产品/清单/锁统一 0.0.14；八语 5684 键一致无重复；YAML/空白通过；合并 diff 无文件删除；`src-tauri/src/zhishu` 未改、`src/zhishu` 仅面板无障碍属性；平台白名单/WorkBuddy 补丁通过 |
+
+首轮 typecheck 暴露上游 `SelectTrigger` 新增必填无障碍属性导致智枢配置历史面板失败，补 `aria-label` 后通过。首轮前端全量在并行 Rust 编译占满 CPU 时 4 项 5 秒超时，单文件及无负载完整复跑均通过。首轮库测试 2 失败（上游新测试写死端口 15721、原版 `custom` 表），改用智枢 `25721` 与 `zhishu` 后通过；首轮集成 22 失败根因为新增 mcp_discovery 用例写死 `.cc-switch` DB 路径，改用 `.zhishu-ccs` 后 256 项全通过；第二次全量库 1 失败为 copilot 测试受同进程 settings 缓存残留影响，夹具加 `reload_settings` 后全量 6056+256 通过。未放宽断言。
+
+未执行：真实应用启动、真实工具配置/数据库写入、真实 keyring/平台 OAuth、CLI/WorkBuddy 两版本/agy/Qoder/DSH 运行、技能仓库令牌真实系统钥匙串、Windows/Linux 构建与安装升级、打包/签名/公证/上传/发布、加密云同步端到端。
+
 ## 合并上游 v4.0.52（2026-12-11）
 
 从产品 `5a898bf33` / 0.0.13 合入官方 v4.0.52 / `74136b06`（tag 对象 `72972818`），独立同步分支保留双方祖先；9 个冲突与兼容决策见 [ADR-0021](../adr/ADR-0021-merge-4.0.52.md)，逐项处理见 [同步报告](../upstream-sync/2026-12-11.md)。
