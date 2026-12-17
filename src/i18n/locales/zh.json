@@ -138,7 +138,7 @@
     "disableArtifact": "禁用 Artifact 工具",
     "disableArtifactHelp": "不把 Artifact 工具发给模型。部分第三方网关会因它的 schema 对每个请求报 400。随供应商切换。",
     "disableAutoModeServer": "关闭 auto mode 服务端检查",
-    "disableAutoModeServerHelp": "网关不支持服务端检查，auto mode 每个会话会先停下提示一次「不符合条件」，回车后改用本机检查。勾选后直接用本机检查，不再提示。官方端点不要勾选。",
+    "disableAutoModeServerHelp": "网关不支持服务端检查，auto mode 每个会话会先停下提示一次「不符合条件」，回车后改用本机检查。勾选后直接用本机检查，不用再按回车。Claude Code 的本机检查将在 2027 年 2 月 16 日前停用，之后此项不再起作用。官方端点不要勾选。",
     "keyFieldsHint": "地址、Key、模型、上下文窗口和兼容开关随供应商切换；其余字段是 Claude Code 全局设置，保存后对所有供应商生效。",
     "inactiveFieldsHint": "这些是旧版存进卡里的设置，现在切换不会写出去。点一下加入上方，保存后对所有供应商生效。",
     "addToGlobalSettings": "加入全局设置"
@@ -188,7 +188,7 @@
     "officialModelsOutdated": "本机 Codex 版本过旧，拿不到完整的官方模型列表：请把 Codex（包括命令行）升级到最新版",
     "officialModelsReason": {
       "noLogin": "官方列表：Codex 没有可用的 ChatGPT 登录，请在 Codex 里用 ChatGPT 账号登录",
-      "loginStale": "官方列表：Codex 的登录超过 8 天没有刷新，打开 Codex 用一下即可自动刷新",
+      "loginStale": "官方列表：Codex 的登录已过期，打开 Codex 用一下即可自动刷新",
       "loginIncomplete": "官方列表：Codex 的登录信息不完整（缺少工作区或用户 ID），请在 Codex 里重新登录",
       "noVersion": "官方列表：读不到本机 Codex 的版本，用 Codex 开始一次对话后会自动重试",
       "fetchFailed": "官方列表：联网获取失败，会每 15 分钟自动重试（详情见日志）",
@@ -304,11 +304,11 @@
         "displayName": "显示名",
         "contextWindow": "上下文窗口",
         "maxOutputTokens": "输出上限",
-        "limitsHelp": "agy 只认得 Gemini、GPT、Claude 系列的上下文，其他模型（如 DeepSeek、Kimi、Qwen）必须填上下文窗口，否则一对话就报错；只填上下文时输出只给 4096 tokens。填输出上限要同时填上下文窗口，上下文至少是输出的 2 倍。从列表选模型时会按 models.dev 自动补。",
+        "limitsHelp": "agy 只认得 Gemini、GPT、Claude 系列的上下文，其他模型（如 DeepSeek、Kimi、Qwen）必须填上下文窗口，否则一对话就报错；只填上下文时输出只给 4096 tokens。填输出上限要同时填上下文窗口，上下文至少是输出的 2 倍。从列表选模型时会自动补上已知的值。",
         "effortVariants": "思考等级",
         "effortVariantsHelp": "选了哪些档位，agy 的模型菜单里就能切换哪些思考强度。路由和聚合模式下都生效；直连时只有 Gemini 4（Argon、Carbon、Hydrogen、Neon）生效，其中 xhigh 仅限 Gemini 原生协议下的 Hydrogen 和 Neon，max 不可用。从列表选模型时会自动填好。",
         "imageInput": "支持图片输入",
-        "imageInputHelp": "agy 只让模型 ID 里含 gemini、claude、gpt 的模型读图片，其余模型读图会报「当前模型不支持」。上游模型能看图就打开它；从列表选模型时按 models.dev 自动打开。",
+        "imageInputHelp": "agy 只让模型 ID 里含 gemini、claude、gpt 的模型读图片，其余模型读图会报「当前模型不支持」。上游模型能看图就打开它；从列表选模型时，已知能看图的会自动打开。",
         "imageInputGenaiOnly": "OpenAI 兼容协议下 agy 不把图片发给上游，这个开关只在 Gemini 原生协议下生效。",
         "limitInvalid": "上下文窗口和输出上限要填正整数",
         "outputNeedsContext": "填了输出上限也要填上下文窗口，agy 只收输出上限会报错",
@@ -356,6 +356,18 @@
         "manage": "添加或管理 xAI 账号",
         "help": "切到这张卡后，Grok CLI 的登录（~/.grok/auth.json）会换成选中的账号；原来登录的号会先收进授权中心，切回「跟随 Grok CLI 登录」的卡时还原。",
         "xaiAccount": "xAI 账号"
+      },
+      "officialManaged": {
+        "addDescription": "官方账号在授权中心统一配置和管理。新增账号后会自动在供应商页面显示为独立卡片，方便随时切换。",
+        "manageAccounts": "前往授权中心管理账号",
+        "accountLabel": "官方账号",
+        "unboundAccount": "未绑定官方账号",
+        "openAuthCenter": "前往授权中心",
+        "editBoundHelp": "该卡片固定绑定此官方账号，不支持在卡片内切换账号。如需使用其他账号，请直接切换对应账号卡片或在授权中心管理。",
+        "editUnboundHelp": "每个官方账号均独立显示为一张卡片，不支持在卡片内切换账号。请前往授权中心登录或管理官方账号。",
+        "bindOnce": "绑定到授权中心账号",
+        "bindOnceHelp": "这张卡来自升级前，还没绑定账号。可以绑定一次授权中心账号，保存后不能再改。账号的添加和删除统一在授权中心处理。",
+        "deleteHint": "官方账号卡请在授权中心添加和删除"
       }
     },
     "duplicateLiveIdsLoadFailed": "读取配置中的供应商标识失败，请先修复配置后再试",
@@ -484,7 +496,7 @@
     "proxyOfficialWarning": "当前供应商 {{name}} 是官方供应商，建议切换到第三方供应商后再使用本地路由",
     "proxyLoopbackHijacked": "{{app}} 发往本地路由 {{origin}} 的请求会被系统代理接走，{{app}} 会报 502 错误。请在代理工具里让本机地址直连（例如 Clash 规则最前面加 IP-CIDR,127.0.0.0/8,DIRECT,no-resolve），改完后彻底退出 {{app}} 再打开。",
     "codexHistorySplit": {
-      "hint": "之前在{{previous}}下的 {{count}} 个会话现在只能查看",
+      "hint": "之前在{{previous}}下的 {{count}} 个会话不会跟着换到新供应商。想让它们一起切换，可在设置里开启「统一 Codex 会话历史」",
       "officialBucket": "官方订阅",
       "thirdPartyBucket": "第三方供应商",
       "migrationFinished": "已迁入 {{count}} 个旧会话，重启 Codex 后即可继续",
@@ -517,13 +529,13 @@
     },
     "unifyCodexHistory": {
       "title": "统一 Codex 会话历史",
-      "message": "开启后，官方订阅改用共享的 custom 供应商标识，官方与第三方的会话归到同一组：新版 Codex 里两边的会话都能继续，CLI 的 resume 列表也会合并显示。\n\n可选择同时迁入现有官方会话；勾选后，之后每次启动也会把仍留在官方组的会话迁进来（迁移前自动备份到 ~/.zhishu-ccs/backups，关闭开关时可选择还原）。不迁入的话，这些会话在新版 Codex 里只能查看。迁移完成后重启 Codex 生效。\n\n注意：跨供应商继续旧会话时，可能因对方后端无法解密 encrypted_content 推理内容而失败。",
+      "message": "开启后，官方订阅改用共享的 custom 供应商标识，官方与第三方的会话归到同一组：在官方和第三方之间切换时，两边的旧会话都会跟着用切换后的供应商。\n\n可选择同时迁入现有官方会话；勾选后，之后每次启动也会把仍留在官方组的会话迁进来（迁移前自动备份到 ~/.zhishu-ccs/backups，关闭开关时可选择还原）。不迁入的话，这些会话继续聊时仍走官方订阅。迁移完成后重启 Codex 生效。\n\n注意：跨供应商继续旧会话时，可能因对方后端无法解密 encrypted_content 推理内容而失败。",
       "migrateExisting": "同时迁入现有官方会话历史",
       "confirm": "我已了解，继续开启"
     },
     "unifyCodexHistoryOff": {
       "title": "关闭统一会话历史",
-      "message": "关闭后，官方订阅与第三方的会话重新分成两组：新版 Codex 只能继续当前供应商那一组，另一组只能查看。开启期间产生的会话无法区分来源，将留在第三方那组。",
+      "message": "关闭后，官方订阅与第三方的会话重新分成两组：在官方和第三方之间切换时，另一组的旧会话不会跟着换供应商。开启期间产生的会话无法区分来源，将留在第三方那组。",
       "restoreBackup": "把迁入的官方会话还原回官方组（按备份精确还原）",
       "confirm": "关闭"
     },
@@ -564,7 +576,13 @@
       "trayStyleMenu": "菜单",
       "trayStyleHelp": "点托盘图标时弹出什么（Windows 上左键始终打开主界面，右键弹出所选样式）。面板：各应用在用的供应商、额度和用量，可以搜索、切换。菜单：系统原生菜单。切换后立即生效。",
       "minimizeToTrayHelp": "打开时，点关闭按钮只隐藏窗口，CC Switch 留在系统托盘里继续运行（轻量模式在托盘菜单里）；关闭时点关闭按钮直接退出。",
-      "terminalHelp": "点供应商卡片上的「打开终端」时用哪个终端。选的终端不可用时，改用系统默认终端。"
+      "terminalHelp": "点供应商卡片上的「打开终端」时用哪个终端。选的终端不可用时，改用系统默认终端。",
+      "quotaPaceDisplay": "额度消耗节奏",
+      "quotaPaceDisplayAll": "全部显示",
+      "quotaPaceDisplayTray": "仅托盘",
+      "quotaPaceDisplayMain": "仅主界面",
+      "quotaPaceDisplayOff": "关闭",
+      "quotaPaceDisplayHelp": "控制按周期时间推算的消耗快慢标签（宽裕/正常/偏快/极快）和进度条时间基准线显示在哪些地方。"
     },
     "tabGeneral": "通用",
     "tabAuth": "认证",
@@ -1057,7 +1075,7 @@
     "codexPauseOfficialLogin": {
       "title": "暂停使用官方登录",
       "description": "官方额度用完、Codex 锁住发送键时打开，聚合和路由里的第三方模型可以继续用。打开和关闭后都要彻底退出并重新打开 Codex。",
-      "help": "官方额度用完、Codex 锁住发送键（选第三方模型也发不出去）时打开。打开后 Codex 不再使用官方登录，也就不会再因为官方额度锁住发送键，聚合和路由里的第三方模型可以继续用。官方登录仍保存在本机，不会退出。只在路由或聚合模式下生效，直连不受影响。打开期间：官方模型发不出去，会提示改用第三方模型；Codex 里不显示账号和用量信息，第一次打开可能弹出新手问卷；侧栏「项目」里原来的会话暂时看不到（没有丢，关掉后回来）；新会话记在 custom 组，切回官方后只能查看。官方额度恢复后关掉它。打开和关闭后都要彻底退出并重新打开 Codex。",
+      "help": "官方额度用完、Codex 锁住发送键（选第三方模型也发不出去）时打开。打开后 Codex 不再使用官方登录，也就不会再因为官方额度锁住发送键，聚合和路由里的第三方模型可以继续用。官方登录仍保存在本机，不会退出。只在路由或聚合模式下生效，直连不受影响。打开期间：官方模型发不出去，会提示改用第三方模型；Codex 里不显示账号和用量信息，第一次打开可能弹出新手问卷；侧栏「项目」里原来的会话暂时看不到（没有丢，关掉后回来）。官方额度恢复后关掉它。打开和关闭后都要彻底退出并重新打开 Codex。",
       "pausedToast": "已暂停使用官方登录，彻底退出并重新打开 Codex 后生效",
       "resumedToast": "已恢复使用官方登录，彻底退出并重新打开 Codex 后生效",
       "saveFailed": "保存失败：{{error}}"
@@ -1065,7 +1083,7 @@
     "preserveCodexOfficialAuthOnSwitch": "非接管切换时保留官方登录",
     "preserveCodexOfficialAuthOnSwitchDescription": "控制未开启路由接管时切换第三方供应商是否保留 Codex 官方登录；路由接管期间始终保留",
     "unifyCodexSessionHistory": "统一 Codex 会话历史",
-    "unifyCodexSessionHistoryDescription": "官方订阅改用和第三方相同的 custom 供应商标识运行，官方与第三方的会话归到同一组。新版 Codex（桌面版 26.1103、CLI 0.167 起）只能继续与当前供应商同一组的会话，另一组只能查看；CLI 的 resume 列表也只显示当前这组。经常在官方和第三方之间切换时建议开启。可选择把官方组的会话迁入这一组（迁移前自动备份），关闭时可按备份还原。注意：跨供应商继续旧会话时，对方后端可能无法解密会话中的 encrypted_content 推理内容，导致继续失败",
+    "unifyCodexSessionHistoryDescription": "官方订阅改用和第三方相同的 custom 供应商标识运行，官方与第三方的会话归到同一组。Codex 续聊时按会话自己记的供应商标识走：不开启时，在官方和第三方之间切换后，另一组的旧会话不会跟着换到新供应商。经常在官方和第三方之间切换时建议开启。可选择把官方组的会话迁入这一组（迁移前自动备份），关闭时可按备份还原。注意：跨供应商继续旧会话时，对方后端可能无法解密会话中的 encrypted_content 推理内容，导致继续失败",
     "codexStackClassicSubagents": "聚合模式下子 agent 用经典工具",
     "codexStackClassicSubagentsDescription": "主、子 agent 不在同一家供应商时必须打开，否则子 agent 收不到任务。",
     "codexStackClassicSubagentsForcedV2": "Codex 的 config.toml 里打开了 [features] multi_agent_v2，它比这个开关优先，开关不会生效",
@@ -1129,7 +1147,7 @@
     "configDirectoryDescription": "在 WSL 等环境使用 Claude Code 或 Codex 的时候，可手动指定为 WSL 里的配置目录，供应商数据与主环境保持一致。",
     "appConfigDir": "CC Switch 配置目录",
     "appConfigDirDescription": "自定义 CC Switch 的配置存储位置（指定到云同步文件夹即可云同步配置）",
-    "browsePlaceholderApp": "例如：C:\\Users\\Administrator\\.zhishu-ccs",
+    "browsePlaceholderApp": "例如：C:\\Users\\Administrator\\.cc-switch",
     "claudeConfigDirDescription": "覆盖 Claude 配置目录 (settings.json)。真正自定义目录会在目录内存放 Claude MCP 的 .claude.json；默认 ~/.claude 目录仍使用 Claude 默认的 ~/.claude.json。",
     "codexConfigDirDescription": "覆盖 Codex 配置目录。",
     "geminiConfigDirDescription": "覆盖 Gemini 配置目录 (.env)。",
@@ -1153,6 +1171,8 @@
     "browsePlaceholderDsh": "例如：/home/<你的用户名>/.dsh",
     "browsePlaceholderAgy": "例如：/home/<你的用户名>/.gemini",
     "browsePlaceholderCopilot": "例如：/home/<你的用户名>/.copilot",
+    "browsePlaceholderWorkbuddy": "例如：/home/<你的用户名>/.workbuddy",
+    "browsePlaceholderCodebuddy": "例如：/home/<你的用户名>/.codebuddy",
     "browsePlaceholderZcode": "例如：/home/<你的用户名>/.zcode",
     "browsePlaceholderQoder": "例如：/home/<你的用户名>/.qoder",
     "browseDirectory": "浏览目录",
@@ -1164,7 +1184,7 @@
     "upToDate": "已是最新",
     "aboutHint": "查看版本信息与更新状态。",
     "portableMode": "当前为便携版，更新需手动下载。",
-    "portableUpdateHint": "便携版：点击上方按钮会下载新版压缩包，解压后覆盖原来的 cc-switch.exe 即可。配置和数据保存在用户目录下的 .zhishu-ccs，不会因覆盖而丢失。",
+    "portableUpdateHint": "便携版：点击上方按钮会下载新版压缩包，解压后覆盖原来的 cc-switch.exe 即可。配置和数据保存在用户目录下的 .cc-switch，不会因覆盖而丢失。",
     "updateAvailable": "检测到新版本：{{version}}",
     "updateBadge": "有更新可用",
     "updateFailed": "更新安装失败，已尝试打开下载页面。",
@@ -1179,17 +1199,17 @@
     "starOnGithub": "去点 Star",
     "manualInstallCommands": "手动安装命令",
     "manualUninstallCommands": "手动卸载命令",
-    "manualUninstallHint": "默认自动侦测各应用的运行环境，也可手动切换。请选择安装时使用的方式，再复制所需应用的命令到终端执行。完成后点击“检查更新”刷新安装状态。",
+    "manualUninstallHint": "选择应用，查看对应运行环境的卸载命令；默认自动侦测，也可手动切换。复制原安装方式对应的命令到终端执行，完成后点击“检查更新”刷新状态。",
     "manualUninstallMethod": "安装方式",
     "manualUninstallBunLauncherHint": "Bun 可能留下 OpenClaw 启动器。请先核对文件中的“OpenClaw Bun launcher”标记及包路径，再删除该文件，保留共享 bin 目录。",
     "manualUninstallOpenClawHint": "请先成功执行 openclaw uninstall --service --yes --non-interactive，仅卸载 Gateway 服务并保留配置和工作区，再执行下方命令移除 CLI。",
     "manualUninstallEnvironment": "运行环境",
     "manualUninstallEnvironmentHint": "请使用安装时的 Node 环境和包管理器，仅在确认全局 npm 安装前缀后添加 --prefix。WSL 应用请在对应发行版内执行。",
-    "manualUninstallOtherMethods": "仅列出已按官方安装说明核实的方式。以上命令保留配置和会话数据。脚本管理的安装、手动下载或其他方式请按原安装器说明卸载，不要套用全局 npm 命令。通过脚本安装的 Pi，请重新运行其安装器并选择“Uninstall Pi”。",
+    "manualUninstallOtherMethods": "仅列出已按官方安装说明核实的方式。以上命令保留配置和会话数据。脚本管理的安装、手动下载或其他方式请按原安装器说明卸载，不要套用全局 npm 命令。",
     "copyToolUninstallCommand": "复制 {{tool}} 的卸载命令",
     "uninstallCommandCopied": "卸载命令已复制",
     "uninstallCommandCopyFailed": "复制失败，请手动选择并复制命令。",
-    "oneClickInstallHint": "安装或升级 Claude Code / Codex / Gemini CLI / Grok Build / OpenCode / OpenClaw / Hermes / Pi / MiniMax Code / Oh My Pi",
+    "oneClickInstallHint": "选择应用，查看适用于当前平台的安装方式。",
     "localEnvCheck": "本地环境检查",
     "updateAllTools": "全部升级（{{count}}）",
     "currentVersion": "当前版本",
@@ -1233,7 +1253,7 @@
     "toolDiagnoseConflicts": "{{count}} 个工具有多处安装，冲突列表已在对应行展开",
     "toolDiagnoseFailed": "诊断失败",
     "toolUpgradeConfirmTitle": "确认升级位置",
-    "toolUpgradeConfirmHint": "检测到多处安装。本次升级不会全部更新，具体作用的位置以下方各项为准。",
+    "toolUpgradeConfirmHint": "升级前，请确认下方列出的安装位置和命令。",
     "toolUpgradeWillRun": "将执行：",
     "toolUpgradeConfirmBtn": "确认升级",
     "toolUpgradeUnanchoredHint": "无法确定命令行实际使用哪处，将执行默认升级命令（可能装到 PATH 上第一个 npm）。",
@@ -1426,9 +1446,32 @@
     },
     "workbuddyConfigDir": "WorkBuddy 配置目录",
     "workbuddyConfigDirDescription": "覆盖 WorkBuddy 配置目录（models.json）。",
-    "browsePlaceholderWorkbuddy": "例如：/home/<你的用户名>/.workbuddy",
-    "browsePlaceholderCodebuddy": "例如：/home/<你的用户名>/.codebuddy",
-    "ompConfigDir": "Oh My Pi 配置目录"
+    "ompConfigDir": "Oh My Pi 配置目录",
+    "installDocsOpenFailed": "无法打开官方下载页面。",
+    "toolUninstallError": {
+      "cannotIdentify": "无法识别 {{tool}} 的安装位置，请重新检查安装后重试。",
+      "desktopManaged": "此 CLI 由桌面应用托管，无法单独卸载。",
+      "cannotAutoUninstall": "无法自动卸载位于 {{path}} 的 {{tool}}，请使用原安装器或包管理器卸载。",
+      "unverifiedHomebrewOwner": "无法自动卸载 {{tool}}：Homebrew 包 {{package}} 未在受信任归属列表中，请使用原安装器或包管理器卸载。",
+      "homebrewExecutableNotFound": "在 {{path}} 未找到 Homebrew 可执行文件，请使用原包管理器卸载此应用。",
+      "changedSincePreview": "自预览卸载计划以来安装状态已发生变化，请重新检查并确认。",
+      "changedDuringUninstall": "卸载过程中安装状态发生变化，请重新检查后再试。",
+      "cannotVerifyRemoval": "无法确认 {{path}} 是否已移除：{{detail}}",
+      "stillInstalledAt": "{{tool}} 仍存在于 {{path}}，请使用原安装器或包管理器卸载。",
+      "cannotRemoveFile": "无法删除 {{path}}：{{detail}}",
+      "refusingRemoveDirectory": "已拒绝删除目录 {{path}}",
+      "cannotStartWsl": "无法启动 WSL 卸载：{{detail}}",
+      "cannotInspectWsl": "无法检查 WSL 安装信息：{{detail}}",
+      "cannotIdentifyWslShell": "无法识别 WSL Shell，请使用原安装器卸载。",
+      "invalidWslShell": "无效的 WSL Shell：{{value}}",
+      "invalidWslShellFlag": "无效的 WSL Shell 参数：{{value}}",
+      "invalidWslDistro": "无效的 WSL 发行版名称：{{value}}",
+      "cannotIdentifyWsl": "无法识别 WSL 中的安装位置，请使用原安装器卸载。",
+      "wslUseHomebrew": "请使用 Homebrew 卸载此 WSL 应用。",
+      "wslUseOriginalInstaller": "请使用原安装器或包管理器卸载此 WSL 应用。",
+      "stillInstalled": "卸载命令执行后应用仍存在，请手动检查或使用原安装器卸载。",
+      "invalidPlan": "卸载计划无效或与当前选中的应用不匹配，请重新打开确认窗口。"
+    }
   },
   "apps": {
     "claude": "Claude",
@@ -1508,7 +1551,9 @@
       "switchedEdition": "已切换到「{{name}}」，下次打开 {{app}} 会使用这个账号。",
       "switchFailed": "切换 WorkBuddy 账号失败",
       "otherEditionChip": "{{app}}",
-      "otherEditionHint": "这个账号属于 {{app}}，请先在「应用」页切换版本。"
+      "otherEditionHint": "这个账号属于 {{app}}，请先在「应用」页切换版本。",
+      "accountRemoved": "该账号已从授权中心移除",
+      "unboundManaged": "未绑定官方账号，请前往授权中心登录"
     },
     "quota": {
       "title": "额度",
@@ -1567,7 +1612,7 @@
       "modelId": "模型 ID",
       "modelIdRequired": "第 {{index}} 个模型缺少 ID",
       "modelName": "显示名称",
-      "modelNameRequired": "第 {{index}} 个模型缺少显示名称",
+      "modelNameRequired": "请填写显示名称",
       "modelNamePlaceholder": "显示名称",
       "toggleModelDetails": "展开或收起模型详情",
       "reasoning": "支持扩展思考",
@@ -1828,7 +1873,7 @@
     "cdResumeCopied": "已复制「进入目录并恢复」命令",
     "changeTerminal": "更换首选终端",
     "changeTerminalAction": "更换终端",
-    "codexResumeNote": "切换过供应商后，旧会话可能无法继续：Codex 按供应商分开保存历史。",
+    "codexResumeNote": "Codex 会话按它记下的供应商续聊；那个供应商的配置被删掉后就续不上了。",
     "noResumeOpenclaw": "OpenClaw 会话由网关管理，不能在终端恢复",
     "noResumeHermes": "暂不支持从命令行恢复 Hermes 会话",
     "noResumeAgyDesktop": "请在 Antigravity 桌面应用中继续此会话",
@@ -2008,7 +2053,8 @@
       "noChanges": "这个会话没有文件改动",
       "rawMatch": "原文中的匹配",
       "expandContent": "展开完整内容",
-      "collapseContent": "收起"
+      "collapseContent": "收起",
+      "outlineChaptersOnly": "只看章节"
     },
     "copilotDeleteHint": "请在 GitHub Copilot CLI 中删除此会话，以保持会话存储一致"
   },
@@ -2070,7 +2116,7 @@
       "a6api": "A6API 是一家 Token 聚合站，内置实时价格排行自动筛选全网最低价，丝滑稳定不卡顿，简易操作省去比价繁琐，注册获得体验金！",
       "apione": "APIONE 一键接入 Claude、GPT、Gemini 等主流 AI 模型，畅享高性价比的 AI 编程体验。网页端开箱即用，支持 AI 对话、图片生成、视频生成；新用户注册即送 $5 体验额度，多档优惠线路，降低 API 调用成本。",
       "fastaitoken": "FastAIToken 提供 Claude、GPT、DeepSeek 一站式接入方案，最低 0.6 折，支持对公开票。通过 CC Switch 邀请链接注册，赠送 $10 额度。",
-      "sudocode": "SudoCode 让 Claude Code 与 Codex 共用一个 API 入口，控制台按模型列出每次请求的 Token 用量与费用。CC Switch 用户注册后加入 QQ 群 1030742788，即可领取价值 ¥10 的日卡。",
+      "sudocode": "SudoCode 一个 Key 同时接入 Claude Code 与 Codex。通过此链接注册即送 ¥10，团队版 9 折起，加入 QQ 群 1030742788 了解更多优惠。",
       "packycode": "PackyCode 是 CC Switch 的官方合作伙伴，使用此链接注册并在充值时填写 \"cc-switch\" 优惠码，可以享受9折优惠",
       "apikeyfun": "APIKEY.FUN 为 CC Switch 的用户提供了特别优惠，通过专属链接注册，可享受最高充值永久 95 折优惠。",
       "apinebula": "APINEBULA 为 CC Switch 用户提供特别优惠：使用专属链接注册并在充值时填写 \"ccswitch\" 优惠码，可享九折优惠。",
@@ -2113,7 +2159,8 @@
       "grooroute": "GrooRoute Pro 是可靠流畅的 AI API 中转服务平台，接入 OpenAI、Claude、DeepSeek 等主流大模型，支持按量计费与订阅套餐。CC Switch 用户通过此链接注册即可获得免费 5 元体验额度！",
       "buytoken": "BuyToken 提供 Claude Code、Codex、DeepSeek 等各类中转服务，支持企业级并发、可极速开票，专注做稳定长久站。CC Switch 用户通过此链接注册可得 3 元体验额度，首充享 9 折！",
       "ospreyai": "ACS OspreyAI 是面向开发者和企业的一站式多模型 API 服务平台。一个 API Key 即可调用 Claude、Gemini、GPT、GLM、Kimi、Qwen、DeepSeek、腾讯混元等国内外主流模型。平台兼容 OpenAI、Anthropic 等主流 API 协议，也可用于 Claude Code、Codex、OpenCode、Pi、Hermes 等主流 AI 工具。海外模型较官方价格可节省 20%—40%，国内模型可节省 30%—50%。支持统一充值、统一账单、用量查询和模型灵活切换，适用于 AI 应用开发、内容生产及自动化工作流等场景。通过此链接创建账号，即可获取优惠，快速接入国内外主流大模型。",
-      "ccsub": "CCSub 是稳定、实惠的 AI API 中转平台，Claude Code 官方订阅的超强平替，一个 Key 覆盖全部模型，价格约为官方 1/3。"
+      "ccsub": "CCSub 是稳定、实惠的 AI API 中转平台，Claude Code 官方订阅的超强平替，一个 Key 覆盖全部模型，价格约为官方 1/3。",
+      "modelgo": "首充最高赠 25 美元，享 5 折 DeepSeek V4.1 Flash 1214"
     },
     "presets": {
       "ucloud": "优云智算",
@@ -2146,7 +2193,7 @@
     "apiKeyRequired": "非官方供应商请填写 API Key",
     "softValidation": {
       "title": "配置存在以下问题",
-      "hint": "仍要保存吗？保存后切换此供应商时可能失败，可以之后再补全。",
+      "hint": "仍要保存吗？保存后使用此供应商时可能失败，可以之后再补全。",
       "saveAnyway": "仍要保存"
     },
     "configJsonError": "配置JSON格式错误，请检查语法",
@@ -2236,7 +2283,7 @@
     "modelMetadataFilledMany": "已补全 {{count}} 个模型的上下文等参数（来源：{{source}}），请核对",
     "gptContextWindowHint": "中转站的 GPT 多来自 ChatGPT 订阅，窗口只有 272K。窗口写大了不会提前压缩，等上游拒收时这一轮会失败；确认这家支持更大窗口再这样填。",
     "modelMetadataSourcePreset": "预设",
-    "modelMetadataSourceBoth": "预设和 models.dev",
+    "modelMetadataSourceBoth": "预设和 {{source}}",
     "modelPicker": {
       "title": "选择模型",
       "lead": "勾选的模型会加入列表，取消勾选会从列表中移除。",
@@ -2270,7 +2317,27 @@
     "reasoningEffortOff": "不发送",
     "reasoningEffortPassthrough": "原样发送",
     "directModeFormatInUse": "这张卡正在直连使用：改成这种格式后保存，请求会失败。请先切到路由或聚合。",
-    "directModeFormatSwitch": "直连模式下用不了这种格式，切到路由或聚合后才能用这张卡。"
+    "directModeFormatSwitch": "直连模式下用不了这种格式，切到路由或聚合后才能用这张卡。",
+    "validation": {
+      "urlRequired": "请填写接口地址",
+      "urlInvalid": "请输入有效的 http(s) 地址",
+      "apiKeyRequired": "请填写 API Key",
+      "modelIdRequired": "请填写模型 ID",
+      "modelIdDuplicate": "模型 ID 重复：{{model}}",
+      "contextWindowRequired": "请填写上下文窗口"
+    },
+    "configTomlError": "config.toml 格式错误，请检查语法",
+    "upstreamStreamMode": "上游流式",
+    "upstreamStreamModeAuto": "不改（默认）",
+    "upstreamStreamModeStream": "改成流式（上游只接受流式时用）",
+    "upstreamStreamModeNonStream": "改成非流式（上游流式出错时用）",
+    "upstreamStreamModeHelp": "只改 CC Switch 发给这家供应商的请求，客户端收到的格式不变。改成非流式后，要等整段回答生成完才开始显示，回答很长时可能超时。",
+    "tokenLimits": {
+      "contextWindow": "上下文窗口",
+      "maxOutputTokens": "最大输出 Token",
+      "contextPlaceholder": "例如 128000",
+      "outputPlaceholder": "例如 32000"
+    }
   },
   "copilot": {
     "automaticFormat": "由路由按模型自动选择",
@@ -2335,7 +2402,8 @@
       "wireModel": "接口模型名",
       "wireModelHint": "发给接口的模型名（wireModel）。留空则用模型 ID。",
       "maxContextWindowTokens": "上下文窗口",
-      "azureApiVersion": "Azure API 版本"
+      "azureApiVersion": "Azure API 版本",
+      "tokenLimitTooLarge": "不能超过 {{max}}"
     },
     "quota": {
       "accountNotInAuthCenter": "授权中心里没有 Copilot CLI 当前登录的账号 {{login}}。请在授权中心添加它，或在卡片里绑定账号。",
@@ -2463,10 +2531,11 @@
     "removeEndpointFailed": "删除自定义端点失败:",
     "removeFailed": "删除失败: {{error}}",
     "updateLastUsedFailed": "更新端点使用时间失败",
-    "testUnavailable": "测速功能不可用"
+    "testUnavailable": "测速功能不可用",
+    "removeEndpoint": "移除端点 {{url}}"
   },
   "codexConfig": {
-    "authJson": "auth.json (JSON) *",
+    "authJson": "auth.json (JSON)",
     "authJsonPlaceholder": "{\n  \"OPENAI_API_KEY\": \"sk-your-api-key-here\"\n}",
     "authJsonHint": "Codex auth.json 配置内容",
     "authJsonStorageHint": "路由模式下显示的是存储的 auth 配置，不是实时的 auth.json",
@@ -2892,13 +2961,13 @@
     "editPricing": "编辑定价",
     "pricingAdded": "定价已添加",
     "pricingUpdated": "定价已更新",
-    "importFromModelsDev": "从 models.dev 导入",
-    "modelsDevHint": "无需手动填写，可从 models.dev 选择模型定价",
-    "modelsDevPickerTitle": "从 models.dev 导入定价",
+    "importFromModelsDev": "从 {{source}} 导入",
+    "modelsDevHint": "无需手动填写，可从 {{source}} 选择模型定价",
+    "modelsDevPickerTitle": "从 {{source}} 导入定价",
     "modelsDevPickerDesc": "选择要导入的模型（价格单位：USD / 百万 tokens），每次导入一个",
     "modelsDevSearchPlaceholder": "搜索模型或供应商（全量搜索）...",
     "modelsDevAllProviders": "全部供应商",
-    "modelsDevLoadError": "加载 models.dev 数据失败",
+    "modelsDevLoadError": "加载 {{source}} 数据失败",
     "modelsDevRetry": "重试",
     "modelsDevImportButton": "导入",
     "modelsDevImporting": "导入中...",
@@ -2907,12 +2976,12 @@
     "modelsDevTruncated": "仅显示前 {{shown}} 条，共 {{total}} 条结果，请缩小搜索范围",
     "modelsDevDefaultHint": "默认展示最新发布的 {{shown}} 个模型（共 {{total}} 个），输入关键字可全量搜索",
     "modelsDevAutoSync": {
-      "title": "自动同步 models.dev 定价",
+      "title": "自动同步 {{source}} 定价",
       "description": "开启后，CC Switch 会在启动时定期拉取所选模型的最新价格，并保存到本地定价文件。",
       "enabled": "已开启",
       "disabled": "已关闭",
       "enableConfirmTitle": "开启自动同步定价？",
-      "enableConfirmMessage": "开启后，CC Switch 会在启动时定期从 models.dev 更新所选模型的价格（最多每 6 小时一次）。同一模型 ID 的软件内置价格和手动设置价格都会被覆盖。",
+      "enableConfirmMessage": "开启后，CC Switch 会在启动时定期从 {{source}} 更新所选模型的价格（最多每 6 小时一次）。同一模型 ID 的软件内置价格和手动设置价格都会被覆盖。",
       "enableConfirmAction": "开启自动同步",
       "configure": "选择模型",
       "configureTitle": "选择自动同步定价的模型",
@@ -3109,8 +3178,8 @@
       "configurePricing": "配置模型定价"
     },
     "pricing": {
-      "modelsDevTitle": "models.dev 同步 · {{status}}",
-      "modelsDevHelpTitle": "models.dev 同步怎么工作",
+      "modelsDevTitle": "{{source}} 同步 · {{status}}",
+      "modelsDevHelpTitle": "{{source}} 同步怎么工作",
       "modelsDevHelp": "启动时拉取所选模型的最新价格，最多每 6 小时一次；可以自动包含常用模型。",
       "lastSync": "上次同步 {{time}}",
       "commonIncluded": "含常用模型",
@@ -3129,13 +3198,15 @@
       "unit": "USD / 每百万 Tokens",
       "editAria": "编辑 {{name}} 的定价",
       "deleteAria": "删除 {{name}} 的定价",
-      "cacheWrite": "缓存写入"
+      "cacheWrite": "缓存写入",
+      "sourceLabel": "定价数据源",
+      "modelInfoAttribution": "数据来自 ModelInfo（modelinfo.dev），以 CC BY 4.0 许可发布。"
     },
     "prevMonth": "上个月",
     "nextMonth": "下个月",
     "settings": {
       "title": "用量设置",
-      "pricingSummary": "按模型设置每百万 Tokens 的价格，可从 models.dev 同步",
+      "pricingSummary": "按模型设置每百万 Tokens 的价格，可从 models.dev / modelinfo.dev 同步",
       "managePricing": "管理定价…"
     }
   },
@@ -3721,7 +3792,9 @@
       "stringifiedEnvVars": "env.vars 应为对象，但当前值看起来像被字符串化或已损坏。",
       "stringifiedShellEnv": "env.shellEnv 应为对象，但当前值看起来像被字符串化或已损坏。",
       "parseFailed": "openclaw.json 不是合法 JSON5。请先修复文件，再通过这里编辑。"
-    }
+    },
+    "inputTypeText": "文本",
+    "inputTypeImage": "图片"
   },
   "hermes": {
     "form": {
@@ -4280,7 +4353,7 @@
         },
         "listenPort": {
           "label": "监听端口",
-          "placeholder": "25721",
+          "placeholder": "15721",
           "description": "路由服务器监听的端口号（1024 ~ 65535）"
         },
         "maxRetries": {
@@ -4466,7 +4539,7 @@
     },
     "modelsDevSyncFailed": {
       "title": "同步模型定价失败",
-      "description": "CC Switch 会定期从 models.dev 拉取模型价格，用来计算用量费用，这次没有成功：{{detail}}。不影响其他功能。"
+      "description": "CC Switch 会定期从 {{source}} 拉取模型价格，用来计算用量费用，这次没有成功：{{detail}}。不影响其他功能。"
     },
     "networkError": "连不上服务器",
     "mute": "不再提示",
@@ -4536,7 +4609,9 @@
     "savedAndSynced": "已保存并同步到所有应用",
     "saveAndSyncError": "保存并同步失败",
     "configJsonPreview": "配置 JSON 预览",
-    "configJsonPreviewHint": "以下是将要同步到各应用的配置内容（仅覆盖显示的字段，保留其他自定义配置）"
+    "configJsonPreviewHint": "以下是将要同步到各应用的配置内容（仅覆盖显示的字段，保留其他自定义配置）",
+    "duplicatedButSyncFailed": "统一供应商已复制，但同步失败",
+    "savedButSyncFailed": "统一供应商已保存，但同步失败"
   },
   "omo": {
     "editProfile": "编辑 OMO 配置",
@@ -4825,7 +4900,7 @@
     "checking": "检查中…",
     "checkUpdates": "检查更新",
     "moreActions": "更多操作",
-    "manualCommands": "手动安装命令",
+    "manualCommands": "安装命令",
     "columnApp": "应用",
     "sectionInstalled": "已安装 · {{count}}",
     "sectionNotInstalled": "未安装 · {{count}}",
@@ -4833,7 +4908,7 @@
     "columnVersion": "版本",
     "columnVisible": "显示",
     "visibleHelp": "关掉后，这个应用不再出现在侧栏、托盘菜单、MCP / Skills 的应用列，以及提示词和会话的应用下拉里。只是不显示：它的供应商、MCP 等配置都还在，它自己的配置文件也不会被改动。",
-    "desktopHelp": "Claude Desktop 是桌面应用，不能在这里安装或升级；CC Switch 通过它的配置文件接入。",
+    "desktopHelp": "点击“安装”查看 Claude Desktop 的可用安装方式。CC Switch 通过它的配置文件接入。",
     "workbuddyHelp": "WorkBuddy 是桌面应用，不能在这里安装或升级，它会自己更新；CC Switch 通过所选版本的配置文件（~/.workbuddy/models.json 或国际版 ~/.workbuddy-ai/models.json）接入。",
     "agyDesktopHelp": "Antigravity 桌面应用会自行更新，不能在这里安装或卸载；它与 Antigravity CLI 共用 ~/.gemini/config 下的 MCP、Skills 和提示词配置，并在侧栏共用同一个 Antigravity 入口，是否显示由上方 Antigravity CLI 一行的开关控制。没有通过安装程序安装的版本（例如解压后直接运行）可能显示「未检测到」，不影响配置。",
     "zcodeHelp": "ZCode 是桌面应用，不能在这里安装或升级，由它自己更新。CC Switch 通过配置文件（~/.zcode/v2/provider_config.json）与它对接。",
@@ -4863,7 +4938,63 @@
       "copilot": "通过 npm 安装",
       "omp": "安装时运行官方安装脚本"
     },
-    "manuallyManaged": "手动管理安装与更新"
+    "manuallyManaged": "手动管理安装与更新",
+    "sortByName": "按名称排序",
+    "installCommandApp": "搜索应用",
+    "installAppNotFound": "没有匹配的应用",
+    "installOfficialSite": "官方页面",
+    "installChannelLabels": {
+      "cliBinaries": "CLI 可执行文件",
+      "desktopDownloads": "桌面版下载",
+      "installFromSource": "从源码安装",
+      "runFromSource": "从源码运行",
+      "desktopMsix": "桌面版（MSIX）",
+      "npxWebUi": "npx（启动 Web 界面）",
+      "commandPrompt": "命令提示符（CMD）"
+    },
+    "installDownloadPage": "下载页面",
+    "installReleasePage": "发布页面",
+    "installDownload": "官方文档",
+    "installManagerMissing": "{{manager}} 或其运行环境未在 PATH 中找到",
+    "installAlreadyInstalled": "已安装",
+    "installedFromOfficialClient": "官方客户端",
+    "installDownloadChina": "国内站",
+    "installDownloadGlobal": "国际站",
+    "installWslDetectionHint": "选择 WSL 会显示 Linux 安装命令。要让 CC Switch 在 WSL 中检测此工具，请在设置中选择对应的 WSL 配置目录。",
+    "installEnvironmentPending": "环境尚未识别，你可以选择 Windows 或 WSL 查看安装命令。",
+    "manualUpdateGuide": "更新说明",
+    "installManualUpdate": "请使用原来的安装器或包管理器更新此应用。",
+    "installPrereleaseUpdate": "请通过原来的预发布渠道更新。此处不展示稳定版安装命令，以免切换发布渠道。",
+    "installDownloadRequired": "请前往官方页面查看适用于当前平台的下载方式。",
+    "opencodeV2Notice": "OpenCode 官方已迁移至 v2（新包 @opencode/cli，v1 的 opencode-ai 已逐步退出）。如仍在使用 v1 或准备安装，建议按官方指南迁移至 v2（升级前需先卸载 v1 以免命令冲突）。",
+    "opencodeV2MigrationGuide": "v2 迁移指南",
+    "dshDesktopHelp": "DeepSeek Harness 桌面应用会自行更新（连同其自带的 dsh 命令行），不能在这里安装或卸载；它与 DeepSeek Harness CLI 共用 ~/.dsh 下的配置、MCP、Skills 和提示词，并在侧栏共用同一个 DeepSeek Harness 入口，是否显示由上方 DeepSeek Harness 一行的开关控制。没有通过安装程序安装的版本（例如解压后直接运行）可能显示「未检测到」，不影响配置。",
+    "manageInstallations": "管理",
+    "cliVersionChoice": "使用版本",
+    "cliChoiceTerminalNote": "仅影响 CC Switch 内部调用，不影响“打开终端”",
+    "cliUsingAutomatic": "自动使用 {{channel}}",
+    "cliInstallationDisabled": "CLI 已禁用",
+    "cliAllDisabled": "所有 CLI 均已禁用",
+    "cliSelectionUnavailable": "无可用 CLI",
+    "cliDefaultUnavailable": "默认渠道不可用",
+    "cliSelectionAmbiguous": "请选择要使用的 CLI 版本",
+    "cliSelectionUnknown": "无法确定使用的 CLI",
+    "cliEnable": "启用 CLI",
+    "cliDisabled": "已禁用",
+    "cliPreferred": "默认",
+    "cliPreferenceFailed": "无法保存 CLI 首选",
+    "inspectInstallations": "查看安装详情",
+    "updateTarget": "升级目标",
+    "desktopSelfUpdates": "由桌面应用自行管理更新",
+    "repairInstallation": "修复",
+    "installVerificationIncomplete": "无法确认安装结果",
+    "installSourceUnverified": "在 {{path}} 找到了可运行的 CLI，但无法确认安装来源。",
+    "installUpdateUnverified": "升级后无法核验 {{path}} 的安装状态。",
+    "installVersionUnchanged": "{{path}} 仍显示版本 {{version}}。",
+    "installSourceUnknown": "来源未知",
+    "desktopInstallation": "桌面应用",
+    "detectedInstalled": "已安装",
+    "bundledCliVersion": "内置 CLI {{version}}"
   },
   "appPage": {
     "moreActions": "{{name}} 的更多操作",
@@ -5381,7 +5512,24 @@
       "homepage": "主页",
       "docs": "文档"
     },
-    "resync": "按这里的开关重写各应用配置"
+    "resync": "按这里的开关重写各应用配置",
+    "discovery": {
+      "available": "本机有 {{count}} 个 MCP 尚未纳入 CC Switch 管理。",
+      "review": "查看并导入",
+      "ignore": "忽略",
+      "readOnly": "发现过程只读取应用的用户级配置，点击导入后才会加入管理。",
+      "partial": "无法读取这些应用的 MCP 配置：{{apps}}。其他来源已检查。",
+      "failed": "检查本机 MCP 配置失败。",
+      "retry": "重新检查",
+      "dialogTitle": "导入本机 MCP",
+      "dialogLead": "勾选要导入的 MCP。导入后在发现它的应用里启用，原来的配置文件不改。",
+      "searchPlaceholder": "搜索名称或应用",
+      "searchAria": "搜索要导入的 MCP",
+      "selectAll": "全选",
+      "selectNone": "全不选",
+      "foundIn": "发现于：{{apps}}",
+      "submit": "导入 {{count}} 个"
+    }
   },
   "skillsPage": {
     "noun": "Skill",
@@ -5637,7 +5785,8 @@
       "marketAdded": "已添加市场 {{source}}",
       "marketAddFailed": "添加市场失败",
       "marketRemoved": "已移除市场 {{name}}",
-      "marketRemoveFailed": "移除 {{name}} 失败"
+      "marketRemoveFailed": "移除 {{name}} 失败",
+      "updateUnsupportedSource": "这个插件不是从 Antigravity 市场安装的（例如从 GitHub 地址、本地目录安装或从其他工具导入），CC Switch 查不到它的新版本，也无法替它更新。请从原来的安装来源更新，例如在终端重新执行 agy plugin install <原安装地址>。"
     }
   },
   "newLayoutNotice": {
@@ -5747,7 +5896,8 @@
       "quotaRefreshDisabledHint": "切到这个号后才能查最新额度",
       "quotaNotFound": "未检测到 agy 或登录状态已变化，请重试。",
       "current": "agy 在用",
-      "switchTo": "切换 agy 到这个账号"
+      "switchTo": "切换 agy 到这个账号",
+      "quotaRefreshGatewayInUse": "Antigravity 现在用的是第三方网关，官方额度要切回官方卡后才能刷新。这里显示的是上次查到的。"
     },
     "codebuddy": {
       "mainland": "国内版",
@@ -5842,6 +5992,15 @@
     "autoQuota": {
       "title": "自动查询额度",
       "description": "关掉后，官方账号的额度只在你点刷新时查询，打开授权中心、卡片定时刷新和悬停托盘都不会自动去查。"
+    },
+    "sections": {
+      "button": "管理分组",
+      "title": "显示的服务",
+      "hint": "拖拽调整顺序，开关控制显示或隐藏。",
+      "reset": "重置",
+      "dragHandle": "拖动调整 {{service}} 顺序",
+      "toggleLabel": "显示 {{service}}",
+      "allHidden": "所有服务分组已隐藏，可在右上角「管理分组」中重新开启。"
     }
   },
   "kimi": {
@@ -5970,7 +6129,9 @@
       "addFailed": "添加失败：{{error}}",
       "switched": "CodeBuddy 已切换到 {{name}}。正在运行的 CodeBuddy 会自动换过去，新开的也会用它。",
       "switchFailed": "切换失败：{{error}}",
-      "removeHint": "CodeBuddy 同时只能登录一个账号，添加另一张官方卡即可切换"
+      "removeHint": "CodeBuddy 同时只能登录一个账号，添加另一张官方卡即可切换",
+      "accountRemoved": "该账号已从授权中心移除",
+      "unboundManaged": "未绑定官方账号，请前往授权中心登录"
     },
     "login": {
       "confirmTitle": "登录新的 CodeBuddy 账号",

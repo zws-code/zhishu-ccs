@@ -381,7 +381,12 @@ export function ConfigChangeHistoryPanel({
             value={appFilter}
             onValueChange={(value) => setAppFilter(value as AppFilter)}
           >
-            <SelectTrigger className="h-9 w-48">
+            <SelectTrigger
+              className="h-9 w-48"
+              aria-label={t("usage.appFilter.label", {
+                defaultValue: "筛选应用",
+              })}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -175,6 +175,9 @@ export interface CodexChatReasoning {
 
 export type PromptCacheRoutingMode = "auto" | "enabled" | "disabled";
 
+/** 本地路由发给上游时用不用流式（#10139、#8884）；缺省 = 跟随客户端。 */
+export type UpstreamStreamMode = "stream" | "nonStream";
+
 export interface LocalProxyRequestOverrides {
   headers?: Record<string, string>;
   body?: Record<string, unknown>;
@@ -256,6 +259,8 @@ export interface ProviderMeta {
   customUserAgent?: string;
   // Local proxy request overrides. Only applied by the local proxy after route transforms.
   localProxyRequestOverrides?: LocalProxyRequestOverrides;
+  // Upstream streaming for the local proxy; the proxy restores the client's own shape.
+  upstreamStreamMode?: UpstreamStreamMode;
   // Whether this provider is currently projected into an additive app's live config.
   liveConfigManaged?: boolean;
   // Source format is needed for package-less OpenCode built-in overrides.
@@ -531,6 +536,8 @@ export interface Settings {
   workbuddyEdition?: "global" | "cn";
   // 按档的额度百分比写剩余还是已用（默认剩余；余额、Credits 不受影响）
   quotaDisplay?: "left" | "used";
+  // 额度消耗节奏显示范围（默认全部显示；可仅在托盘或主界面显示，或关闭，#10674）
+  quotaPaceDisplay?: "all" | "tray" | "main" | "off";
   // 官方账号额度只在手动刷新时查询（授权中心开关，#8990；默认自动查询）
   officialQuotaManualOnly?: boolean;
 
@@ -538,6 +545,10 @@ export interface Settings {
   visibleApps?: VisibleApps;
   // 应用页和侧栏的应用顺序（应用 ID，拖动排序后写入；缺的应用按默认顺序插回）
   appOrder?: string[];
+  // Auth Center section IDs explicitly hidden by the user
+  hiddenAuthSections?: string[];
+  // Custom display order for Auth Center sections
+  authSectionOrder?: string[];
 
   // ===== 设备级目录覆盖 =====
   // 覆盖 Claude Code 配置目录（可选）

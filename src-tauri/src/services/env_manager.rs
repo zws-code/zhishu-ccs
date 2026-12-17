@@ -80,7 +80,7 @@ fn create_backup(conflicts: &[EnvConflict]) -> Result<BackupInfo, String> {
 
 /// Get backup directory path
 pub(crate) fn backup_dir() -> PathBuf {
-    crate::config::get_device_data_dir().join("backups")
+    crate::config::get_default_app_config_dir().join("backups")
 }
 
 /// Delete a single environment variable
