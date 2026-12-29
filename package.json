@@ -1,7 +1,7 @@
 {
   "name": "zhishu-ccs",
   "version": "0.0.15",
-  "description": "All-in-One Assistant for Claude Code, Codex & Gemini CLI",
+  "description": "All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools",
   "type": "module",
   "scripts": {
     "dev": "tauri dev",
