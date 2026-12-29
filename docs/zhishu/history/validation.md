@@ -2,6 +2,21 @@
 
 > 本页保留各次任务的执行结果和未验证项；测试数量、代码路径、分支状态及临时资料均属于当时快照。本次文档整理没有重跑这些历史测试。当前行为以 [代码基线](../development/baseline.md)、功能说明和源码为准。
 
+## 合并上游 v4.0.65（2026-12-29）
+
+从产品 `001affdd5` / 0.0.15 合入官方 v4.0.65 / `ce808d42`（tag 对象 `47121b63`），独立同步分支 `sync/upstream-4.0.65` 合并提交 `af9c7cbcc` 保留双方祖先；96 个原始冲突条目、官方删除文件恢复保留与兼容决策见 [ADR-0023](../adr/ADR-0023-merge-4.0.65.md)，逐项处理见 [同步报告](../upstream-sync/2026-12-29.md)。
+
+| 本轮实际执行 | 结果 |
+| --- | --- |
+| frozen install、TypeScript、Prettier、renderer 构建 | 通过 |
+| 前端全量 | 437 文件、6325 项通过 |
+| Rust fmt、locked/offline Clippy all-targets | 通过 |
+| 临时 CC_SWITCH_TEST_HOME、回环 no_proxy 下 Rust 全量 | 6886 通过（6618 库 + 268 集成），0 失败、12 忽略、5 过滤（5 项 Apple `/bin/bash -i` 交互 shell 用例在非交互执行器中触发作业控制挂起） |
+| 发布脚本模拟 | Node 57 项通过；COS 23 项（21 通过、2 跳过） |
+| 静态核对 | 产品/清单/锁统一 0.0.15；八语 5353 键一致；空白检查通过；合并 diff 删除文件数 0；`src-tauri/src/zhishu` 与 `src/zhishu` 零改动 |
+
+未执行：真实应用启动、真实工具配置/数据库写入、真实 keyring/平台 OAuth、CLI/WorkBuddy/agy/Qoder/DSH/Step Code/Grok Build Desktop 真实运行、5 项被过滤的 `/bin/bash -i` 用例、Windows/Linux 构建与安装升级、打包/签名/公证/上传/发布、加密云同步端到端。
+
 ## 合并上游 v4.0.57（2026-12-18）
 
 从产品 `5480ad8a6` / 0.0.14 合入官方 v4.0.57 / `3580f33c`（tag 对象 `3b9f8cd7`），独立同步分支保留双方祖先；41 个原始冲突、官方删除文件恢复保留与兼容决策见 [ADR-0022](../adr/ADR-0022-merge-4.0.57.md)，逐项处理见 [同步报告](../upstream-sync/2026-12-18.md)。

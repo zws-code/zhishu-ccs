@@ -2,6 +2,23 @@
 
 > 这是按基线/事件累积的补丁台账。222 项清单针对 2026-10-29 的 4.0.21 快照，后续变更按事件追加；旧路径、版本和分支描述仅适用于该段，不是当前 4.0.22 的完整重新统计。当前现状见 [代码基线](baseline.md)。
 
+## 2026-12-29：合并上游 v4.0.65
+
+依据 [ADR-0023](../adr/ADR-0023-merge-4.0.65.md)，从当前 0.0.15/v4.0.57 合入官方 v4.0.65；上游官方删除了 51 个文件，本轮未获删除授权，按 AGENTS §8 恢复保留。结果见 [同步报告](../upstream-sync/2026-12-29.md)。
+
+| ID | 文件/范围 | 处理及无法仅包装的原因 | 等级 | 验证 |
+| --- | --- | --- | --- | --- |
+| SYNC-20261229-01 | package、Cargo/锁、tauri.conf、release.yml、CONTRIBUTING、flatpak/*、12 份路由指南 | 固定入口保留 0.0.15/身份/深链/自有发布流程；Cargo 合并 objc2 双方特性并将 `[profile.release.package.zhishu-ccs]` 对应主包名；`tauri.conf` 保留 `additionalWatchFolders` 并采纳 `removeUnusedCommands`；指南端口保持 `25721` | L1 | frozen install、清单、类型/格式、发布模拟 |
+| SYNC-20261229-02 | database/mod、database/schema | 接入 schema 32（`enabled_stepcode`）、更高版本拒绝及升级前备份 fail-closed，保留 `needs_omp_schema_reconciliation` 协调与备份触发 | L3 | 迁移、Rust 全量 |
+| SYNC-20261229-03 | deeplink/provider、lib.rs | 深链保留 `CODEX_ROUTE`（`zhishu`）并采纳 `reasoning_effort`；`lib.rs` 保留兼容导出与 `PlatformAuthState`，接入 `DesktopApps`，Codex 历史迁入叠加 `scope::app_enabled` 与 `private_codex_home` 门控 | L1/L3 | 深链、Rust 全量 |
+| SYNC-20261229-04 | live/project/claude、mode/controller、mode/stack、mode_tests | 保留 `stack_summary_path` 并接入 `set_stack_role_bindings`；适配四档绑定与 `zccs-` 前缀；`routing_stays_on_when_an_app_cannot_leave_it` 改用 `"pending"` failpoint 以不破坏智枢共存守卫 | L3/L0 | 路由/聚合/共存回归、Rust 全量 |
+| SYNC-20261229-05 | services/provider/live、services/provider/mod、services/skill、services/skill/sync | Provider 保留 `config_history` 审计包装并接入 `*_with_outcome`/`scope::require_enabled`/StepCode；Skills 保留全应用归属校验与 `remember_skill_copy`/`copy_to_app`，采纳 `is_own_deployment` 与 `repair_agy_skill_links` | L3 | Provider/审计/Skills 回归、Rust 全量 |
+| SYNC-20261229-06 | App、AppsPage、ProviderCard、appConfig、main、providerConfigUtils、ManagedAccountSelect、AppsPage.test | 保留 WorkBuddy 禁复制、`APP_IDS`/Codex 辅助兼容导出、`~/.zhishu-ccs/cc-switch.db` 兜底路径与注册应用测试；`ManagedAccountSelect` 采纳上游 v4.0.65 新实现 | L1/L2 | 类型、前端全量、构建 |
+| SYNC-20261229-07 | 八语 JSON、上游新增 Rust 单测/集成测试 | 八语三方键合并并恢复 v4.0.57 保留组件所引用的 21 键（共 5353 键一致）；上游新增测试中的 `.cc-switch`/`15721`/`PROXY_MANAGED`/`custom`/`ccs-`/`cc-switch-model-catalog.json` 适配智枢路径与前缀 | L0/L1 | locale parity、前端全量、Rust 库/集成全量 |
+| SYNC-20261229-08 | 上游官方删除的 51 个文件 | 46 张图标、3 张赞助商图、1 张提取图标与 `services/config.rs` 按 AGENTS §8 恢复保留；合并 diff 无文件删除 | L0/记录 | typecheck、build、clippy、合并 diff 删除数为 0 |
+
+平台业务与白名单不扩展；官方删除文件已恢复保留。ADR、基线、验证记录与 AGENTS 维护入口同步更新。
+
 ## 2026-12-18：合并上游 v4.0.57
 
 依据 [ADR-0022](../adr/ADR-0022-merge-4.0.57.md)，从当前0.0.14/v4.0.52合入官方v4.0.57；上游官方删除了6个文件，但本轮未获删除授权，按 AGENTS §8 恢复保留。结果见 [同步报告](../upstream-sync/2026-12-18.md)。
