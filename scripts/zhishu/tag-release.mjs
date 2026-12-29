@@ -86,8 +86,12 @@ export function nextVersion(current, options) {
 export function runCommand(command, args, options) {
   // pnpm on Windows is a .cmd shim; npm_execpath lets us avoid shell interpolation.
   if (command === "pnpm" && process.env.npm_execpath) {
-    args = [process.env.npm_execpath, ...args];
-    command = process.execPath;
+    if (/\.(?:cjs|mjs|js)$/i.test(process.env.npm_execpath)) {
+      args = [process.env.npm_execpath, ...args];
+      command = process.execPath;
+    } else {
+      command = process.env.npm_execpath;
+    }
   }
   const result = spawnSync(command, args, {
     ...options,
