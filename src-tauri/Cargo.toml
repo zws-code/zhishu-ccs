@@ -1,6 +1,6 @@
 [package]
 name = "zhishu-ccs"
-version = "0.0.15"
+version = "0.0.16"
 description = "All-in-One Assistant for Claude Code, Codex, Gemini CLI & more AI coding tools"
 authors = ["Jason Young"]
 license = "MIT"
